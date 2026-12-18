@@ -23,8 +23,27 @@ textarea,input{width:100%;background:#101117;margin:16px 0 10px}textarea{resize:
 #results a:before{content:attr(data-initial);color:#ff955b;background:#36262a;border-radius:12px;width:36px;line-height:36px;text-align:center}#results a:after{content:'›';margin-left:auto;color:#ffa269}
 #results p,#more{margin-top:16px}#error{color:#ff968f;text-align:center}button[hidden],[hidden]{display:none}
 @media(max-width:720px){main{grid-template-columns:1fr}header,main{padding:14px}header>a{font-size:21px}header button{font-size:14px;padding:9px}.pad,section+section{padding:18px}.banner{height:110px}}
+
+body{background:radial-gradient(ellipse at 20% 0,#311e23,transparent 52%),#0b0c11}
+header,main{max-width:1080px}main{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr)}
+section{box-shadow:0 18px 50px #0003;background:#17181f}
+.banner{background:repeating-linear-gradient(120deg,transparent 0 30px,#ffce9e22 31px 32px),linear-gradient(117deg,#351523,#ec4922 57%,#ffb144)}
+#avatar{border-radius:50%;background:linear-gradient(140deg,#543139,#1e1826);box-shadow:0 3px 20px #0004}
+.stats button{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 6px;font-size:14px}
+#career{border-top:1px solid #35343e;padding-top:24px;margin-top:24px}
+#career h2{font-size:19px}#privacy{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#e9dcd4}
+#visibility{width:38px;height:22px;margin:0;appearance:none;border:0;background:#464652;border-radius:20px;padding:3px;cursor:pointer}
+#visibility:checked{background:#fa7238}#visibility:before{content:'';display:block;width:16px;height:16px;background:white;border-radius:50%;transition:transform .16s}#visibility:checked:before{transform:translateX(16px)}
+#numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+#numbers div{border-radius:14px;background:#22232c;border:1px solid #33343d;padding:15px;overflow-wrap:anywhere}
+#numbers div:last-child{background:linear-gradient(115deg,#492a21,#2c2024);border-color:#623823;color:#ffaf68}
+#numbers strong{display:block;font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;margin-top:7px}
+#recent a{display:flex;align-items:center;padding:15px 0;gap:12px;border-bottom:1px solid #33343e;overflow-wrap:anywhere}
+#recent b{color:#ff9b60;background:#382629;border-radius:9px;min-width:42px;text-align:center;padding:9px 5px}#recent small{display:block;margin-top:4px}
+#sharing{display:block;margin-top:10px;font-size:13px;line-height:1.5}
+@media(max-width:720px){main{grid-template-columns:1fr}header{flex-wrap:wrap;gap:12px}header>a{font-size:22px}header .actions{gap:8px;font-size:14px}#logout{padding:9px}#career .row{flex-wrap:wrap}#numbers div{padding:12px}}
 </style>
-<header><a href="/">FIRE <em>ARENA</em></a><div class="actions"><a href="/profile.html" id="mine" hidden>My profile</a><button id="logout">Log out</button></div></header>
+<header><a href="/">FIRE <em>ARENA</em></a><div class="actions"><span id="alerts"></span><a href="/profile.html" id="mine" hidden>My profile</a><button id="logout">Log out</button></div></header>
 <p id="error" role="alert"></p>
 <main>
 <section><div class="banner"></div><div class="pad">
@@ -34,6 +53,11 @@ textarea,input{width:100%;background:#101117;margin:16px 0 10px}textarea{resize:
 <form id="editor" hidden><textarea rows="3" maxlength="160" id="draft" aria-label="Public bio" placeholder="Favourite map, playstyle or squad…"></textarea>
 <div class="row"><small id="counter"></small><button type="button" id="cancel">Cancel</button><button class="primary">Save bio</button></div></form>
 <div class="stats"><button id="followers"><strong>–</strong>Followers</button><button id="following"><strong>–</strong>Following</button></div>
+<div id="career" hidden>
+<div class="row"><h2>Career stats</h2><label id="privacy" hidden><input id="visibility" type="checkbox" role="switch">Show on profile</label></div>
+<small id="sharing" role="status"></small>
+<div id="numbers"><div><small>Tournaments played</small><strong id="played"></strong></div><div><small>Wins</small><strong id="wins"></strong></div><div><small>Total kills</small><strong id="kills"></strong></div><div><small>Prize won</small><strong id="award"></strong></div></div>
+<h2>Recent matches</h2><div id="recent"></div></div>
 </div></section>
 <section><div class="row"><h2 id="title">Find players</h2><button hidden id="reset">Search</button></div>
 <input type="search" id="query" placeholder="Search by username" maxlength="20" aria-label="Search players">
@@ -52,8 +76,30 @@ async function api(path,method='GET',data){
  if(!r.ok||!result)throw Error(result?.message||'Request failed. Please try again.');
  return result;
 }
+const cash=value=>'₹'+value.toLocaleString('en-IN');
+function sharing(){
+ $('sharing').textContent=player.own?(player.showStats?'Other players can see your stats.':'Only you can see these stats.')+' Match results and captain points stay public.':'';
+}
+$('visibility').onchange=async e=>{
+ const input=e.target;input.disabled=true;
+ try{const data=await api('stats-visibility','PATCH',{showStats:input.checked});player.showStats=data.showStats;sharing()}
+ catch(err){input.checked=player.showStats;fail(err)}finally{input.disabled=false}
+};
+function career(p){
+ $('career').hidden=!p.stats;if(!p.stats)return;
+ $('privacy').hidden=!p.own;$('visibility').checked=!!p.showStats;sharing();
+ for(const k of ['played','wins','kills','award'])$(k).textContent=k==='award'?cash(p.stats[k]):p.stats[k];
+ const recent=$('recent');recent.replaceChildren();
+ if(!p.stats.recent.length)recent.textContent='Published results will appear here.';
+ for(const r of p.stats.recent){
+   const a=document.createElement('a'),place=document.createElement('b'),info=document.createElement('span'),detail=document.createElement('small');
+   a.href='/#tournament-'+r.id;place.textContent='#'+r.placement;info.textContent=r.name;
+   detail.textContent=(r.kills==null?'Kills unrecorded':r.kills+' kills')+' · '+(r.award==null?'Prize unrecorded':cash(r.award)+' won');
+   info.append(detail);a.append(place,info);recent.append(a);
+ }
+}
 async function load(){
- const p=player=await api(base);
+ const p=player=await api(base);career(p);
  $('avatar').textContent=p.username.slice(0,2).toUpperCase();
  $('mine').hidden=p.own;
  $('name').textContent=p.own?p.fullName:'@'+p.username;
@@ -107,4 +153,4 @@ $('query').oninput=()=>{version++;clearTimeout(timer);timer=setTimeout(()=>list(
 $('logout').onclick=()=>api('logout','POST').then(()=>location.replace('/')).catch(fail);
 window.onpageshow=e=>{if(e.persisted)location.reload()};
 load().then(()=>list()).catch(e=>{$('name').textContent='Profile unavailable';fail(e)});
-</script></html>
+</script><script src="/inbox.js"></script></html>

@@ -113,7 +113,7 @@ router.get('/rankings', run(async(req,res)=>{
     {$group:{_id:'$registrations.captain',username:{$last:'$registrations.username'},
       points:{$sum:'$registrations.result.points'},kills:{$sum:'$registrations.result.kills'},matches:{$sum:1}}},
     {$sort:{points:-1,kills:-1,username:1}},{$limit:100},
-    {$project:{_id:0,username:1,points:1,kills:1,matches:1}}
+    {$project:{_id:0,username:1,points:1}}
   ]);
   res.json(rows);
 }));
@@ -142,8 +142,11 @@ router.put('/admin/tournaments/:id', ...guarded(async(req,res)=>{
   const t=await getTournament(req.params.id,true,true);
   if (typeof req.body?.version !== 'number' || req.body.version !== t.__v)
     throw fail(409,'This tournament changed. Reopen it to edit.');
-  Object.assign(t,parseForm(req.body,t));
+  const next=parseForm(req.body,t);
+  const announce=next.roomReleased&&(!t.roomReleased||t.roomId!==next.roomId||t.roomPassword!==next.roomPassword);
+  Object.assign(t,next);
   await t.save();
+  if(announce)await User.notify(t.registrations.map(r=>r.captain),'Room details available for '+t.name+'.','/#tournament-'+t.id);
   res.json(adminDetail(t));
 }));
 router.delete('/admin/tournaments/:id/registrations/:registrationId', ...guarded(async(req,res)=>{
@@ -162,17 +165,41 @@ router.put('/admin/tournaments/:id/results', ...guarded(async(req,res)=>{
   const rows=req.body.results;
   if (!Array.isArray(rows)||!rows.length||rows.length!==t.registrations.length)
     throw fail(400,'Enter a result for every registered team.');
-  const ids=new Set(), places=new Set();
+  const ids=new Set(), places=new Set(), credited=new Set();
+  let totalAward=0;
+  const handles=new Set();
+  for(const row of rows){
+    if(!Array.isArray(row?.individuals)||row.individuals.length>4)throw fail(400,'Enter the individual results for each roster.');
+    for(const p of row.individuals){
+      if(typeof p?.username!=='string'||!/^[a-z0-9_]{0,20}$/.test(p.username))throw fail(400,'Check the player usernames.');
+      if(p.username)handles.add(p.username);
+    }
+  }
+  const accounts=new Map((await User.find({username:{$in:[...handles]}},'username').lean()).map(u=>[u.username,u._id]));
   for(const row of rows){
     if (!row || typeof row.id !== 'string' || !mongoose.isValidObjectId(row.id)) throw fail(400,'Invalid result row.');
     const entry=t.registrations.id(row.id);
-    if(!entry||ids.has(row.id)) throw fail(400,'Results must refer to distinct registrations.');
-    ids.add(row.id);
+    if(!entry||ids.has(entry.id)) throw fail(400,'Results must refer to distinct registrations.');
+    ids.add(entry.id);
     const placement=integer(row.placement,1,rows.length,'Placement');
     if(places.has(placement)) throw fail(400,'Each placement must be unique.');
     places.add(placement);
-    entry.result={placement,kills:integer(row.kills,0,10000,'Kills'),points:integer(row.points,0,100000,'Points')};
+    if(row.individuals.length!==entry.players.length)throw fail(400,'Complete each roster.');
+    const individuals=row.individuals.map((p,i)=>{
+      const username=i===0?entry.username:p.username;
+      const account=i===0?entry.captain:accounts.get(username);
+      if(username&&!account)throw fail(400,'Unknown player @'+username);
+      if(account){
+        if(credited.has(String(account)))throw fail(400,'Only one result per player is allowed.');
+        credited.add(String(account));
+      }
+      const award=integer(p.award,0,t.prize,'Prize');
+      totalAward+=award;
+      return {username,account,kills:integer(p.kills,0,10000,'Kills'),award};
+    });
+    entry.result={placement,individuals,kills:individuals.reduce((n,x)=>n+x.kills,0),points:integer(row.points,0,100000,'Points')};
   }
+  if(totalAward>t.prize) throw fail(400,'Total awards exceed the tournament prize pool.');
   t.status='completed';t.roomReleased=false;
   await t.save();
   res.json({ok:true});
@@ -220,6 +247,7 @@ router.post('/:id/join', requireAuth, run(async(req,res)=>{
   // Optimistic concurrency prevents two overlapping signups taking the final slot.
   t.registrations.push({captain:req.user._id,username:req.user.username,teamName,players:roster});
   await t.save();
+  await User.notify([req.user._id],'Registration confirmed for '+t.name+'.','/#tournament-'+t.id);
   res.status(201).json({ok:true});
 }));
 router.delete('/:id/join', requireAuth, run(async(req,res)=>{

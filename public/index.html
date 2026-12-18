@@ -122,17 +122,37 @@ input:focus,select:focus{border-color:var(--or);outline:0}
 .inline-label{font-size:14px;color:var(--mut)}
 #notice{min-height:1px}
 @media(max-width:520px){.account-actions{gap:8px}#adminbtn{font-size:18px}.hero{padding:36px 0}.drop h3{font-size:34px}.sh h2{font-size:36px}}
+
+body{background:#0c0d11;--card:#1a1b22;--bg2:#13141a;--line:#363640;--mut:#b3b3bf;--or:#ff793e;--yl:#ffae65}
+header{background:#111218f5}.logo i{background:#ff763a;clip-path:polygon(35% 0,58% 0,25% 100%,0 100%,68% 0,100% 0,66% 100%,42% 100%)}
+.hero{background:radial-gradient(ellipse at 80% 20%,#55261c88,transparent 56%),linear-gradient(120deg,#111218,#1f1619)}
+.hero h1{letter-spacing:-.02em;font-size:clamp(48px,8vw,98px)}.btn,.chip,.panel,.drop{border-radius:12px;clip-path:none}.chip{padding:5px 18px}
+.drop,.panel{border:1px solid var(--line);box-shadow:0 12px 38px #0002}.grid{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:20px}
+.event{display:flex;flex-direction:column;overflow:hidden;background:#191a21;border:1px solid #34353f;border-radius:18px;transition:border-color .18s,transform .18s}
+.event:hover{transform:translateY(-3px);border-color:var(--hue)}
+.land{position:relative;isolation:isolate;padding:15px 18px;height:142px;background:linear-gradient(155deg,#14131f 2%,var(--hue) 100%);overflow:hidden}
+.land:before{content:'';position:absolute;inset:0;z-index:-3;background:radial-gradient(circle at var(--sun) 63%,#ffebc1 0 26px,#ffe19a33 27px,transparent 64px),repeating-linear-gradient(120deg,transparent 0 20px,#ffffff09 21px 22px)}
+.ridge,.land:after{content:'';position:absolute;inset:0;z-index:-2;background:#181729a8;clip-path:polygon(0 37%,14% 62%,25% 55%,42% 74%,54% 59%,62% 70%,75% 54%,87% 69%,100% 38%,100% 100%,0 100%)}
+.land:after{background:#191a21;z-index:-1;clip-path:polygon(0 70%,15% 80%,29% 68%,48% 90%,66% 79%,75% 85%,90% 67%,100% 62%,100% 100%,0 100%)}
+.land .labels,.event .pair{display:flex;justify-content:space-between;align-items:center;gap:10px}.land .labels span{font:600 12px system-ui;background:#10101bd9;color:white;padding:5px 10px;border-radius:20px}
+.land .labels .open{color:#72f0bb}.land .labels .live{color:#ffad72}.land .labels .cancelled{color:#ff9387}
+.land strong{position:absolute;bottom:9px;left:18px;font:italic bold 32px var(--disp);text-shadow:0 2px 9px #0009;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event .body{display:flex;flex:1;flex-direction:column;padding:5px 19px 17px}.event h3{font:600 30px/1.15 var(--disp);overflow-wrap:anywhere}.event time,.event .pair{font:13px/1.6 system-ui;color:#c0c1cc}.event time{margin:4px 0 15px}
+.event .reward{margin-top:auto;border-top:1px solid #32343e;padding:12px 0}.event .reward b{color:#ffa665;font-size:21px}.event .bar{height:5px;border-radius:8px;background:#33353f;overflow:hidden}.event .bar i{background:var(--hue)}.event .cta{font-weight:600;color:#ff9b6c}.event .foot{margin-top:5px}.event .pair b{white-space:nowrap}
+@media(max-width:650px){header .wrap{height:auto;flex-wrap:wrap;padding-block:8px}header nav{order:3;width:100%;justify-content:center}.hero .wrap,.dgrid,.split{grid-template-columns:minmax(0,1fr)}.wrap{padding-inline:14px}header .logo span{display:none}.hero h1{font-size:clamp(40px,10vw,66px)}}
+@media(prefers-reduced-motion:reduce){.event:hover{transform:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="logo" href="#home"><i></i><span>FIRE ARENA</span></a>
 <nav><a href="#home" id="n-home">Home</a><a href="#tournaments" id="n-tournaments">Tournaments</a><a href="#ranks" id="n-ranks">Rankings</a></nav>
-<div class="account-actions"><a id="adminbtn" href="/admin.html" hidden>Admin</a><a class="btn" id="authbtn" href="/auth.html" style="font-size:19px;padding:4px 18px">Log in</a></div>
+<div class="account-actions"><span id="alerts" hidden></span><a id="adminbtn" href="/admin.html" hidden>Admin</a><a class="btn" id="authbtn" href="/auth.html" style="font-size:19px;padding:4px 18px">Log in</a></div>
 </div></header>
 <main id="app"></main>
 <footer><div class="wrap">Fire Arena is a community project and is not affiliated with or endorsed by Garena. </div></footer>
 
+<script src="/inbox.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), app=$('app');
@@ -151,19 +171,26 @@ async function api(path,method='GET',data){
 }
 async function session(){
  const r=await fetch('/api/auth/me',{cache:'no-store'}).catch(()=>null);
- if(r?.ok){const data=await r.json();person=data.user;$('authbtn').textContent='Profile';$('authbtn').href='/profile.html';$('adminbtn').hidden=person.role!=='admin'}
+ if(r?.ok){const data=await r.json();person=data.user;$('alerts').hidden=false;window.dispatchEvent(new Event('inbox-refresh'));$('authbtn').textContent='Profile';$('authbtn').href='/profile.html';$('adminbtn').hidden=person.role!=='admin'}
 }
 function statusLabel(t){return t.status==='open'&&t.taken>=t.slots?'Full':title(t.status)}
 function card(t){
- const g=gradients[t.mode]||gradients.Squad;
- return '<a class="tc cut" href="#tournament-'+esc(t.id)+'" style="--g1:'+g[0]+';--g2:'+g[1]+'"><div class="top"><span class="mode">'+esc(t.mode)+'</span><span class="mode '+(t.status==='live'?'live':'')+'">'+esc(statusLabel(t))+'</span></div><div class="bd"><h3>'+esc(t.name)+'</h3><div class="meta"><span>Prize pool <strong>'+inr(t.prize)+'</strong></span><span>Entry <strong>Free</strong></span></div><div class="bar"><i style="width:'+Math.min(100,t.taken/t.slots*100)+'%"></i></div><div class="meta"><span>'+t.taken+'/'+t.slots+' slots</span><span>'+esc(t.map)+'</span></div><p class="inline-label" style="margin:0">'+esc(formatDate(t.startsAt))+'</p></div></a>';
+ const hue={Solo:'#498ee8',Duo:'#9b65ed',Squad:'#fe7235','Clash Squad':'#e34a6f'}[t.mode]||'#ff793e';
+ const label=statusLabel(t),left=t.slots-t.taken;
+ const cta=t.status==='completed'?'View results':label==='Open'?'Register':'View details';
+ return `<a class="event" href="#tournament-${esc(t.id)}" style="--hue:${hue};--sun:${66+t.name.length%16}%">
+ <div class="land"><i class="ridge"></i><div class="labels"><span>${esc(t.mode)}</span><span class="${esc(label.toLowerCase())}">● ${esc(label)}</span></div><strong>${esc(t.map)}</strong></div>
+ <div class="body"><h3>${esc(t.name)}</h3><time>${esc(formatDate(t.startsAt))}</time>
+ <div class="pair reward"><div>Prize pool<br><b>${inr(t.prize)}</b></div><span>Free entry</span></div>
+ <div class="bar"><i style="width:${Math.min(100,t.taken/t.slots*100)}%"></i></div>
+ <div class="pair foot"><span>${t.taken}/${t.slots} slots${label==='Open'?' · '+left+' left':''}</span><span class="cta">${cta} →</span></div></div></a>`;
 }
 function list(showAll=false){
  const rows=tournaments.filter(t=>(showAll||['open','closed','live'].includes(t.status))&&(filter==='All'||filter===t.mode));
  return '<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(m=>'<button class="chip" aria-pressed="'+(filter===m)+'" data-filter="'+m+'">'+m+'</button>').join('')+'</div><div class="grid">'+(rows.length?rows.map(card).join(''):'<p>No tournaments available in this mode yet.</p>')+'</div>';
 }
 function board(n){
- return rankings.length?'<div class="scroll"><table><tr><th>#</th><th>Captain</th><th>Matches</th><th>Kills</th><th style="text-align:right">Points</th></tr>'+rankings.slice(0,n).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/profile.html?u='+encodeURIComponent(r.username)+'">'+esc(r.username)+'</a></td><td>'+r.matches+'</td><td>'+r.kills+'</td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div>':'<p>No results published yet. Rankings will update after the first match.</p>';
+ return rankings.length?'<div class="scroll"><table><tr><th>#</th><th>Captain</th><th style="text-align:right">Points</th></tr>'+rankings.slice(0,n).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/profile.html?u='+encodeURIComponent(r.username)+'">'+esc(r.username)+'</a></td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div>':'<p>No results published yet. Rankings will update after the first match.</p>';
 }
 function cd(time){
  const d=Math.max(0,new Date(time)-Date.now()),pad=n=>String(n).padStart(2,'0');
@@ -238,7 +265,7 @@ app.onsubmit=async e=>{
  e.preventDefault();const b=e.submitter, id=route().id;
  const players=[...e.target.querySelectorAll('.roster-row')].map(row=>({ign:row.querySelector('[name=ign]').value,uid:row.querySelector('[name=uid]').value}));
  b.disabled=true;$('notice').textContent='';
- try{await api('/'+id+'/join','POST',{teamName:$('team').value,players});await refresh()}
+ try{await api('/'+id+'/join','POST',{teamName:$('team').value,players});window.dispatchEvent(new Event('inbox-refresh'));await refresh()}
  catch(e){if($('notice'))$('notice').textContent=e.message;b.disabled=false}
 };
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});

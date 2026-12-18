@@ -14,6 +14,10 @@ const registrationSchema = new Schema({
   joinedAt: { type: Date, default: Date.now },
   result: {
     type: new Schema({
+      individuals: {type:[new Schema({
+        username:String, account:{type:Schema.Types.ObjectId,ref:'User'},
+        kills:Number, award:Number
+      },{_id:false})],default:undefined},
       placement: { type: Number, required: true },
       kills: { type: Number, required: true },
       points: { type: Number, required: true }
@@ -39,4 +43,6 @@ const tournamentSchema = new Schema({
 }, { timestamps: true, optimisticConcurrency: true });
 
 tournamentSchema.index({status:1, startsAt:1});
+tournamentSchema.index({'registrations.captain':1,status:1});
+tournamentSchema.index({'registrations.result.individuals.account':1,status:1});
 module.exports = mongoose.model('Tournament', tournamentSchema);
