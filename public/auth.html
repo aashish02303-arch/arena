@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login or Sign up – Fire Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a09;--card:#1c1814;--line:#3a3128;--tx:#f4ede4;--mut:#a89b8c;--or:#ff7a00;--yl:#ffc933;--red:#ff5a50;--grn:#3ddc84;--disp:'Teko','Impact',sans-serif;--body:'Barlow','Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(800px 400px at 80% 0,rgba(255,122,0,.25),transparent 60%),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 22px 24px),var(--bg);color:var(--tx);font:400 16px/1.5 var(--body);display:grid;place-items:center;padding:24px 14px}
+.box{width:100%;max-width:460px}
+.logo{display:flex;align-items:center;gap:8px;font:700 34px var(--disp);margin-bottom:14px;color:var(--tx);text-decoration:none}
+.logo i{width:26px;height:26px;background:var(--or);clip-path:polygon(50% 0,100% 40%,80% 100%,20% 100%,0 40%)}
+.card{background:var(--card);padding:22px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--line);margin-bottom:8px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:2px 0 4px;font:600 26px var(--disp);color:var(--mut);cursor:pointer}
+.tab[aria-selected=true]{color:var(--yl);border-color:var(--or)}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 4px}
+label small{color:var(--mut)}
+input[type=text],input[type=email],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);padding:10px 12px;font:inherit}
+input:focus{border-color:var(--or);outline:2px solid rgba(255,122,0,.35)}
+input.bad{border-color:var(--red)}
+.msg{font-size:13px;min-height:18px;margin-top:4px;color:var(--red)}
+.msg.good{color:var(--grn)}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:5px;background:none;border:0;color:var(--mut);padding:4px 8px;cursor:pointer;font:inherit;font-size:13px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--tx)}
+.chk input{margin-top:4px;accent-color:var(--or);width:18px;height:18px;flex:none}
+.chk a{color:var(--yl)}
+.btn{width:100%;margin-top:18px;border:0;background:var(--or);color:#140a00;font:700 24px var(--disp);letter-spacing:.04em;padding:8px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.btn:hover{background:var(--yl)}
+.btn:disabled{opacity:.6;cursor:wait}
+.top{color:var(--red);font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+.hide{display:none}
+details{margin-top:8px;font-size:13px;color:var(--mut)}
+details summary{cursor:pointer;color:var(--yl)}
+</style>
+</head>
+<body>
+<div class="box">
+<a class="logo" href="/"><i></i>FIRE ARENA</a>
+<div class="card">
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="t-login" aria-selected="true">Log in</button>
+<button class="tab" role="tab" id="t-signup" aria-selected="false">Sign up</button>
+</div>
+
+<form id="login" novalidate>
+<label for="l-id">Email or username</label>
+<input type="text" id="l-id" autocomplete="username">
+<label for="l-pw">Password</label>
+<input type="password" id="l-pw" autocomplete="current-password">
+<div class="top" id="l-err"></div>
+<button class="btn" type="submit">Log in</button>
+</form>
+
+<form id="signup" class="hide" novalidate>
+<label for="s-name">Full name</label>
+<input type="text" id="s-name" autocomplete="name"><div class="msg" id="e-fullName"></div>
+<label for="s-user">Username</label>
+<input type="text" id="s-user" autocomplete="username" maxlength="20" placeholder="letters, numbers, underscore"><div class="msg" id="e-username"></div>
+<label for="s-email">Email</label>
+<input type="email" id="s-email" autocomplete="email"><div class="msg" id="e-email"></div>
+<label for="s-pw">Password</label>
+<div class="pw"><input type="password" id="s-pw" autocomplete="new-password" placeholder="8+ characters, letter and number"><button type="button" id="show">Show</button></div><div class="msg" id="e-password"></div>
+<label for="s-uid">Free Fire UID <small>(optional, you can add it later)</small></label>
+<input type="text" id="s-uid" inputmode="numeric" maxlength="12" placeholder="9 to 12 digits"><div class="msg" id="e-ffUid"></div>
+<label class="chk" for="s-terms"><input type="checkbox" id="s-terms"><span>I agree to the <a href="#" id="tl">Terms and Community Rules</a></span></label>
+<div class="msg" id="e-agreeTerms"></div>
+<details id="terms"><summary>Read the terms</summary><p>Play fair: no hacks, teaming or fake accounts. Admin decisions on disputes are final. Fire Arena is a community project and is not affiliated with Garena. (Replace this with your real terms before launch.)</p></details>
+<div class="top" id="s-err"></div>
+<button class="btn" type="submit">Create account</button>
+</form>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function show(which){const l=which==='login';$('login').classList.toggle('hide',!l);$('signup').classList.toggle('hide',l);
+$('t-login').setAttribute('aria-selected',l);$('t-signup').setAttribute('aria-selected',!l);history.replaceState(null,'','#'+which)}
+$('t-login').onclick=()=>show('login');$('t-signup').onclick=()=>show('signup');
+if(location.hash==='#signup')show('signup');
+$('tl').onclick=e=>{e.preventDefault();$('terms').open=!$('terms').open};
+$('show').onclick=()=>{const p=$('s-pw'),s=p.type==='password';p.type=s?'text':'password';$('show').textContent=s?'Hide':'Show'};
+
+async function api(path,opts){
+  const r=await fetch('/api/auth/'+path,Object.assign({headers:{'Content-Type':'application/json'}},opts));
+  let d={};try{d=await r.json()}catch(e){}
+  return{ok:r.ok,data:d};
+}
+
+// live username availability
+let timer;
+$('s-user').addEventListener('input',()=>{
+  clearTimeout(timer);const v=$('s-user').value.trim(),m=$('e-username');m.className='msg';m.textContent='';
+  if(!v)return;
+  timer=setTimeout(async()=>{
+    const r=await api('check-username?u='+encodeURIComponent(v));
+    if($('s-user').value.trim()!==v)return;
+    m.textContent=r.data.available?'Username is available.':r.data.reason;
+    m.className='msg'+(r.data.available?' good':'');
+  },350);
+});
+
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();$('l-err').textContent='';
+  const b=e.target.querySelector('button.btn');b.disabled=true;
+  try{
+    const r=await api('login',{method:'POST',body:JSON.stringify({identifier:$('l-id').value,password:$('l-pw').value})});
+    if(r.ok)location.href='/';else $('l-err').textContent=r.data.message||'Login failed.';
+  }catch(err){$('l-err').textContent='Cannot reach the server. Is it running?'}
+  b.disabled=false;
+});
+
+const fields={fullName:'s-name',username:'s-user',email:'s-email',password:'s-pw',ffUid:'s-uid'};
+$('signup').addEventListener('submit',async e=>{
+  e.preventDefault();$('s-err').textContent='';
+  ['fullName','username','email','password','ffUid','agreeTerms'].forEach(k=>{$('e-'+k).textContent='';$('e-'+k).className='msg'});
+  Object.values(fields).forEach(id=>$(id).classList.remove('bad'));
+  const b=e.target.querySelector('button.btn');b.disabled=true;
+  try{
+    const r=await api('signup',{method:'POST',body:JSON.stringify({fullName:$('s-name').value,username:$('s-user').value,email:$('s-email').value,password:$('s-pw').value,ffUid:$('s-uid').value,agreeTerms:$('s-terms').checked})});
+    if(r.ok){location.href='/';return}
+    if(r.data.errors){for(const k in r.data.errors){$('e-'+k).textContent=r.data.errors[k];if(fields[k])$(fields[k]).classList.add('bad')}}
+    else $('s-err').textContent=r.data.message||'Sign up failed.';
+  }catch(err){$('s-err').textContent='Cannot reach the server. Is it running?'}
+  b.disabled=false;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fire Arena – Free Fire Tournaments</title>
+<meta name="claude:search" content="Prototype of a Free Fire esports tournament community site. Browse upcoming squad, duo and solo tournaments, see prize pools, a live countdown, a leaderboard, and register a team. Dark black and orange battle-royale gaming look, similar to esports tournament hubs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a09;--bg2:#15120f;--card:#1c1814;--line:#3a3128;--tx:#f4ede4;--mut:#a89b8c;--or:#ff7a00;--yl:#ffc933;--red:#ff3b30;--grn:#3ddc84;
+--disp:'Teko','Impact',sans-serif;--body:'Barlow','Segoe UI',Arial,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.55 var(--body);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--yl);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:.95;margin:0;letter-spacing:.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+/* cut-corner shape, the signature */
+.cut{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.btn{display:inline-block;border:0;background:var(--or);color:#140a00;font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.04em;padding:8px 28px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:background .15s,transform .15s}
+.btn:hover{background:var(--yl)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--line);color:var(--tx)}
+.btn.ghost:hover{background:#4d4236}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,10,9,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:var(--disp);font-size:32px;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:26px;height:26px;background:var(--or);clip-path:polygon(50% 0,100% 40%,80% 100%,20% 100%,0 40%);font-style:normal}
+nav{display:flex;gap:6px}
+nav a{font-family:var(--disp);font-size:21px;padding:2px 12px;color:var(--mut)}
+nav a:hover,nav a.on{color:var(--yl)}
+/* hero */
+.hero{position:relative;padding:56px 0 48px;background:radial-gradient(900px 400px at 85% 0,rgba(255,122,0,.28),transparent 60%),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 22px 24px)}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
+.tag{display:inline-block;background:var(--red);font-family:var(--disp);font-size:18px;padding:0 12px;letter-spacing:.06em}
+.hero h1{font-size:clamp(56px,10vw,112px);font-style:italic;margin:14px 0 12px;text-transform:uppercase}
+.hero h1 b{color:var(--or);font-weight:700}
+.hero p{color:var(--mut);max-width:46ch;margin:0 0 24px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.drop{background:var(--card);border:1px solid var(--line);padding:22px}
+.drop .t{font-family:var(--disp);font-size:20px;color:var(--yl)}
+.drop h3{font-size:40px;margin:4px 0 14px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.cd div{background:var(--bg);text-align:center;padding:8px 0;border-bottom:3px solid var(--or)}
+.cd b{display:block;font:700 40px/1 var(--disp)}
+.cd span{font-size:12px;color:var(--mut)}
+.prize{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px;border-top:1px dashed var(--line);padding-top:12px}
+.prize b{font:700 44px/1 var(--disp);color:var(--yl)}
+/* sections */
+section{padding:44px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}
+.sh h2{font-size:48px;text-transform:uppercase;font-style:italic;border-left:6px solid var(--or);padding-left:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.stats div{background:var(--bg2);padding:16px;text-align:center}
+.stats b{font:700 40px/1 var(--disp);color:var(--or)}
+.stats span{display:block;color:var(--mut);font-size:14px}
+.filters{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);padding:2px 16px;font-family:var(--disp);font-size:20px}
+.chip[aria-pressed=true]{background:var(--or);color:#140a00;border-color:var(--or)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.tc{background:var(--card);padding:0;text-align:left;border:0;display:block;width:100%}
+.tc .top{height:92px;padding:12px 16px;display:flex;justify-content:space-between;align-items:start;background:linear-gradient(120deg,var(--g1),var(--g2))}
+.mode{background:rgba(0,0,0,.6);font-family:var(--disp);font-size:18px;padding:0 10px}
+.live{color:var(--grn)}
+.tc .bd{padding:14px 16px 16px}
+.tc h3{font-size:30px;margin-bottom:8px}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:10px}
+.meta strong{color:var(--tx)}
+.bar{height:6px;background:var(--bg);margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--or)}
+.tc:hover{background:#241e18}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.panel{background:var(--card);padding:18px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:360px}
+th{font:600 18px var(--disp);color:var(--mut);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+td:first-child{font:700 24px var(--disp);width:44px;color:var(--yl)}
+.pts{font:700 24px var(--disp);color:var(--or);text-align:right}
+.join{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:start}
+.step b{flex:none;width:34px;height:34px;background:var(--or);color:#140a00;font:700 22px/34px var(--disp);text-align:center;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px}
+/* detail */
+.dh{padding:36px 0 28px;background:linear-gradient(120deg,var(--g1),var(--g2))}
+.dh h1{font-size:clamp(48px,8vw,88px);font-style:italic;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.back{display:inline-block;margin-bottom:12px;background:rgba(0,0,0,.5);padding:2px 14px;font-family:var(--disp);font-size:20px}
+.dgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start;padding-top:24px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:4px 16px;font:600 22px var(--disp);color:var(--mut);white-space:nowrap}
+.tab[aria-selected=true]{color:var(--yl);border-color:var(--or)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:var(--bg);padding:10px 12px;border-left:3px solid var(--or)}
+.kv span{display:block;font-size:13px;color:var(--mut)}
+.kv b{font:600 24px/1.1 var(--disp)}
+ul.r{margin:0;padding-left:20px;color:var(--mut)}
+ul.r li{margin:6px 0}
+.pz div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--disp);font-size:26px}
+.pz div:first-child{color:var(--yl)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);padding:10px 12px;font:inherit}
+input:focus,select:focus{border-color:var(--or);outline:0}
+.ok{background:rgba(61,220,132,.12);border:1px solid var(--grn);padding:14px;margin-top:12px}
+.lock{background:var(--bg);border:1px dashed var(--line);padding:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--yl);color:#140a00;padding:8px 20px;font:700 22px var(--disp);z-index:40}
+@media(max-width:820px){.hero .wrap,.split,.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav a{padding:2px 8px;font-size:19px}.logo span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#home"><i></i><span>FIRE ARENA</span></a>
+<nav><a href="#home" id="n-home">Home</a><a href="#tournaments" id="n-tournaments">Tournaments</a><a href="#ranks" id="n-ranks">Rankings</a></nav>
+<a class="btn" id="authbtn" href="/auth.html" style="font-size:19px;padding:4px 18px">Log in</a>
+</div></header>
+<main id="app"></main>
+<footer><div class="wrap">Fire Arena is a community project and is not affiliated with or endorsed by Garena. Prototype with sample data.</div></footer>
+
+<script>
+var T=[
+{id:1,name:'Booyah Bash',mode:'Squad',map:'Bermuda',fee:50,prize:5000,slots:48,taken:41,g:['#7a1d00','#ff7a00'],days:2,st:'Open',rules:['Squads of 4 players, 1 substitute allowed','Room ID and password are shared 15 minutes before start','Emulator players are not allowed','Any hack or teaming leads to a ban']},
+{id:2,name:'Clash Squad Cup',mode:'Clash Squad',map:'Purgatory',fee:0,prize:2000,slots:32,taken:32,g:['#4a0d1a','#ff3b30'],days:0,st:'Live',rules:['4v4 best of 7 rounds','Default character skills only','No pausing during rounds','Admin decision on disputes is final']},
+{id:3,name:'Solo Sniper Rush',mode:'Solo',map:'Kalahari',fee:20,prize:1500,slots:50,taken:23,g:['#0d2a4a','#2d9cff'],days:4,st:'Open',rules:['Solo players only','Max 1 account per person','Screenshots of results needed for points','Late joiners are removed']},
+{id:4,name:'Duo Domination',mode:'Duo',map:'Alpine',fee:30,prize:3000,slots:25,taken:9,g:['#2a1a4a','#9b5cff'],days:6,st:'Open',rules:['Teams of 2 players','Both players need verified profiles','Kill points plus placement points','Prize split equally in duo']}];
+var L=[['NightWolf_IN','Team Venom',1840],['RaviXD','Desi Drift',1722],['PriyaGG','Pink Storm',1655],['KaalBhairav','Team Venom',1590],['SniperSid','Alpha Gen',1478],['HeadshotHaq','Desi Drift',1402]];
+var app=document.getElementById('app'),filter='All',tab='Overview',joined={};
+function inr(n){return n?'₹'+n.toLocaleString('en-IN'):'Free'}
+var end=Date.now()+2*864e5+3*36e5+14*6e4;
+function cd(){var d=Math.max(0,end-Date.now()),p=function(n){return String(n).padStart(2,'0')};
+return[['Days',Math.floor(d/864e5)],['Hours',p(Math.floor(d/36e5)%24)],['Mins',p(Math.floor(d/6e4)%60)],['Secs',p(Math.floor(d/1e3)%60)]].map(function(x){return'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('')}
+function card(t){var pc=Math.round(t.taken/t.slots*100);
+return'<a class="tc cut" href="#tournament-'+t.id+'" style="--g1:'+t.g[0]+';--g2:'+t.g[1]+'"><div class="top"><span class="mode">'+t.mode+'</span><span class="mode '+(t.st=='Live'?'live':'')+'">'+(t.st=='Live'?'● LIVE':t.taken>=t.slots?'FULL':'Open')+'</span></div><div class="bd"><h3>'+t.name+'</h3><div class="meta"><span>Prize pool <strong>'+inr(t.prize)+'</strong></span><span>Entry <strong>'+inr(t.fee)+'</strong></span></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="meta"><span>'+t.taken+'/'+t.slots+' slots</span><span>'+t.map+'</span></div></div></a>'}
+function board(n){return'<div class="scroll"><table><tr><th>#</th><th>Player</th><th>Team</th><th style="text-align:right">Points</th></tr>'+L.slice(0,n).map(function(r,i){return'<tr><td>'+(i+1)+'</td><td>'+r[0]+'</td><td style="color:var(--mut)">'+r[1]+'</td><td class="pts">'+r[2]+'</td></tr>'}).join('')+'</table></div>'}
+function list(){var f=T.filter(function(t){return filter=='All'||t.mode==filter});
+return'<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(function(m){return'<button class="chip" aria-pressed="'+(m==filter)+'" data-f="'+m+'">'+m+'</button>'}).join('')+'</div><div class="grid">'+(f.length?f.map(card).join(''):'<p>No tournaments in this mode yet. Check back soon.</p>')+'</div>'}
+function home(){var f=T[0];
+return'<div class="hero"><div class="wrap"><div><span class="tag">Season 1 · Registrations open</span><h1>Drop in.<br><b>Win the Booyah.</b></h1><p>Daily and weekly Free Fire tournaments for the community. Register your squad, play the match, climb the rankings and win prizes.</p><div class="row"><a class="btn" href="#tournaments">Browse tournaments</a><a class="btn ghost" href="#ranks">View rankings</a></div></div>'+
+'<div class="drop cut"><div class="t">Next big match</div><h3>'+f.name+'</h3><div class="cd" id="cd">'+cd()+'</div><div class="prize"><div><span style="color:var(--mut);font-size:13px">Prize pool</span><br><b>'+inr(f.prize)+'</b></div><div style="text-align:right;color:var(--mut)">'+(f.slots-f.taken)+' slots left</div></div><a class="btn" href="#tournament-1" style="display:block;text-align:center">Register squad</a></div></div></div>'+
+'<div class="stats"><div><b>12,480</b><span>Players</span></div><div><b>310</b><span>Tournaments played</span></div><div><b>₹4.2L</b><span>Prizes won</span></div><div><b>1,150</b><span>Squads</span></div></div>'+
+'<section><div class="wrap"><div class="sh"><h2>Upcoming matches</h2></div>'+list()+'</div></section>'+
+'<section style="background:var(--bg2)"><div class="wrap split"><div class="panel cut"><div class="sh" style="margin-bottom:10px"><h2 style="font-size:38px">Top players</h2></div>'+board(5)+'</div><div class="panel cut"><div class="sh" style="margin-bottom:10px"><h2 style="font-size:38px">How to join</h2></div><div class="join"><div class="step"><b>1</b><div>Create your account with your in-game name and UID.</div></div><div class="step"><b>2</b><div>Pick a tournament and register your squad.</div></div><div class="step"><b>3</b><div>Get the room ID and password before the match.</div></div><div class="step"><b>4</b><div>Play, submit results and collect your prize.</div></div></div></div></div></section>'}
+function tours(){return'<section><div class="wrap"><div class="sh"><h2>All tournaments</h2></div>'+list()+'</div></section>'}
+function ranks(){return'<section><div class="wrap"><div class="sh"><h2>Rankings</h2></div><div class="panel cut">'+board(6)+'</div></div></section>'}
+function detail(id){var t=T.filter(function(x){return x.id==id})[0];if(!t)return tours();var full=t.taken>=t.slots,j=joined[id];
+var body;
+if(tab=='Overview')body='<div class="kv"><div><span>Mode</span><b>'+t.mode+'</b></div><div><span>Map</span><b>'+t.map+'</b></div><div><span>Entry fee</span><b>'+inr(t.fee)+'</b></div><div><span>Slots</span><b>'+t.taken+' / '+t.slots+'</b></div><div><span>Starts</span><b>'+(t.days?'In '+t.days+' days, 8:00 PM':'Happening now')+'</b></div><div><span>Format</span><b>3 matches, total points</b></div></div>';
+else if(tab=='Prizes')body='<div class="pz"><div><span>1st place</span><span>'+inr(Math.round(t.prize*.5))+'</span></div><div><span>2nd place</span><span>'+inr(Math.round(t.prize*.3))+'</span></div><div><span>3rd place</span><span>'+inr(Math.round(t.prize*.2))+'</span></div></div>';
+else if(tab=='Rules')body='<ul class="r">'+t.rules.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul>';
+else body=j?'<div class="ok">Room ID and password appear here 15 minutes before the match. Keep this page open.</div>':'<div class="lock">Register first to unlock the room ID and password.</div>';
+var reg=j?'<div class="ok"><b style="font:700 26px var(--disp)">You are registered</b><br>Squad <b>'+j+'</b> is in. Check the Room tab before the match.</div>':full?'<p>This tournament is full. Try another one.</p><a class="btn" href="#tournaments">See others</a>':
+'<div class="t" style="font:600 22px var(--disp);color:var(--yl)">Register your '+t.mode.toLowerCase()+'</div><div id="form"><label for="tn">Team name</label><input id="tn" placeholder="e.g. Team Venom"><label for="ig">Your in-game name</label><input id="ig" placeholder="Free Fire name"><label for="uid">Free Fire UID</label><input id="uid" inputmode="numeric" placeholder="9 to 12 digits"><p id="err" style="color:var(--red);min-height:22px;margin:8px 0 0;font-size:14px"></p><button class="btn" id="go" style="width:100%;margin-top:6px">Pay '+inr(t.fee)+' and join</button><p style="color:var(--mut);font-size:12px">Prototype: no real payment is taken.</p></div>';
+return'<div class="dh" style="--g1:'+t.g[0]+';--g2:'+t.g[1]+'"><div class="wrap"><a class="back" href="#tournaments">← All tournaments</a><br><span class="tag">'+(t.st=='Live'?'● Live now':t.mode)+'</span><h1>'+t.name+'</h1></div></div>'+
+'<div class="wrap dgrid"><div class="panel cut"><div class="tabs" role="tablist">'+['Overview','Prizes','Rules','Room'].map(function(x){return'<button class="tab" role="tab" aria-selected="'+(x==tab)+'" data-t="'+x+'">'+x+'</button>'}).join('')+'</div>'+body+'</div><div class="panel cut"><div class="prize" style="border:0;padding:0"><div><span style="color:var(--mut);font-size:13px">Prize pool</span><br><b>'+inr(t.prize)+'</b></div><div style="text-align:right;color:var(--mut)">'+(t.slots-t.taken)+' slots left</div></div><div class="bar"><i style="width:'+Math.round(t.taken/t.slots*100)+'%"></i></div>'+reg+'</div></div><div style="height:40px"></div>'}
+function toast(m){var e=document.createElement('div');e.className='toast cut';e.textContent=m;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+function render(){var h=(location.hash||'#home').slice(1),m=h.match(/^tournament-(\d+)$/);
+['home','tournaments','ranks'].forEach(function(n){var e=document.getElementById('n-'+n);e.className=(h==n||(n=='tournaments'&&m))?'on':''});
+app.innerHTML=m?detail(m[1]):h=='tournaments'?tours():h=='ranks'?ranks():home();
+if(!m)tab='Overview'}
+app.addEventListener('click',function(e){var c=e.target.closest('[data-f]'),t=e.target.closest('[data-t]'),g=e.target.closest('#go');
+if(c){filter=c.dataset.f;render()}
+if(t){tab=t.dataset.t;render()}
+if(g){var id=(location.hash.match(/\d+/)||[])[0],n=document.getElementById('tn').value.trim(),u=document.getElementById('uid').value.trim(),i=document.getElementById('ig').value.trim(),er=document.getElementById('err');
+if(!n||!i){er.textContent='Enter your team name and in-game name.';return}
+if(!/^\d{9,12}$/.test(u)){er.textContent='UID must be 9 to 12 digits.';return}
+joined[id]=n;T.filter(function(x){return x.id==id})[0].taken++;render();toast('Registered!')}});
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
+setInterval(function(){var e=document.getElementById('cd');if(e)e.innerHTML=cd()},1000);
+render();
+</script>
+<script>
+fetch('/api/auth/me').then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(!d)return;var b=document.getElementById('authbtn');b.textContent=d.user.username+' (log out)';b.href='#';
+  b.onclick=function(e){e.preventDefault();fetch('/api/auth/logout',{method:'POST'}).then(function(){location.reload()})};
+}).catch(function(){});
+</script>
+</body>
+</html>
