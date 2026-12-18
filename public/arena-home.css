@@ -1,0 +1,141 @@
+/* Fire Arena · New-player landing page. All other routes keep the shared Ember theme. */
+.site-page .header-login{font-size:13px;font-weight:600;color:#d9d9de;white-space:nowrap}
+.site-page .header-login:hover{color:var(--yl)}
+.home-landing{--surface:#15161a;--edge:#333137;--bright:#ff8038}
+.home-landing .landing-hero{padding:0;position:relative;min-height:580px;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:#0c0d10;border-bottom:1px solid #512c1f}
+.hero-photo{position:absolute;inset:0;z-index:-2;background:url('/assets/arena-home-hero.webp') center 14%/cover no-repeat,url('/assets/arena-hero.webp') center/cover no-repeat;transform:scale(1.001)}
+.landing-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c0d10f5 0%,#0c0d10df 24%,#0c0d109e 42%,transparent 72%),linear-gradient(0deg,#0c0d10df 0%,transparent 26%)}
+.hero-inner{width:100%;padding-top:62px;padding-bottom:94px}
+.hero-copy{max-width:660px}
+.home-landing .hero-kicker{display:flex;align-items:center;gap:10px;font:700 11px/1.5 var(--body);letter-spacing:.15em;color:#ffb98b;margin-bottom:22px}
+.hero-kicker span{width:28px;height:2px;background:#ff8b4d;box-shadow:0 0 14px #ff7928}
+.home-landing h1{font:800 italic clamp(78px,9vw,133px)/.83 var(--disp);letter-spacing:-.025em;text-shadow:0 3px 27px #0006;text-transform:uppercase;color:#fff}
+.home-landing h1 b{font:inherit;color:#ff8038}
+.hero-description{font-size:clamp(14px,1.5vw,17px);color:#d4d3d7;max-width:480px;line-height:1.7;margin-top:28px}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:27px}
+.hero-actions .btn{min-height:51px;font-size:14px;padding:12px 22px}
+.hero-actions .landing-primary{background:linear-gradient(130deg,#ff9a50,#fc6c27);border-color:#ffa36a;box-shadow:0 4px 35px #f56b2b38}
+.hero-actions .landing-primary span{font-size:20px;line-height:1}
+.hero-actions .ghost{border-color:#5e5755;background:#1a1a1bb5}
+.hero-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;color:#ceced4;font-size:11px;margin-top:21px}
+.hero-note span{color:#ff9a59;font-weight:700;margin-left:10px}
+.hero-note span:first-child{margin-left:0}
+.hero-edge{position:absolute;bottom:-1px;right:8%;width:164px;height:4px;background:var(--or);transform:skew(-27deg)}
+.landing-quick{position:relative;z-index:2;margin-top:-38px}
+.quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(140deg,#242126,#16171b 65%);border:1px solid #423a37;box-shadow:0 14px 35px #0005;border-radius:9px;padding:20px 0;overflow:hidden}
+.quick-stats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 13px;border-right:1px solid #39383d;min-width:0}
+.quick-stats>div:last-child{border:0}
+.quick-stats strong{font:700 clamp(26px,3.3vw,42px)/1 var(--disp);color:#ff9a5c;overflow-wrap:anywhere}
+.quick-stats span{color:#b8b7bf;font-size:12px;margin-top:8px;line-height:1.4}
+.next-match{position:relative;min-height:100px;display:flex;align-items:center;gap:19px;border:1px solid #46372e;border-left:3px solid #ff8038;background:linear-gradient(110deg,#2a211e,#1c1d21 52%);border-radius:9px;margin:15px 0 0;padding:14px 17px;overflow:hidden}
+.next-art{width:110px;align-self:stretch;flex:none;background-position:center 40%;background-size:cover;border-radius:5px}
+.next-info{flex:1;min-width:0}.next-info h3{font-size:27px;text-transform:uppercase}.next-info p{font-size:12px;color:#b8b7bd;margin-top:5px}
+.next-status{font-size:10px;color:#ffc18b;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.next-status span{width:7px;height:7px;border-radius:50%;background:#ff8945;box-shadow:0 0 10px #ff864f}
+.next-clock{padding-left:20px;border-left:1px solid #463c38;text-align:center}
+.next-clock>small{display:block;margin-bottom:7px;color:#bdbbc2}
+.next-clock .cd{gap:13px;min-width:165px}
+.next-clock .cd b{font-size:27px}
+.next-match .btn{white-space:nowrap;min-height:40px;padding:9px 17px}
+.home-landing section:not(.landing-hero){padding:48px 0}
+.landing-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:23px}
+.home-landing h2{font-size:clamp(33px,4.2vw,49px);font-weight:700;line-height:.98;letter-spacing:.005em}
+.landing-heading h2:before,.landing-faq h2:before{content:'';display:inline-block;width:6px;height:.75em;background:var(--or);transform:skew(-15deg);margin:0 13px 0 4px;vertical-align:.07em}
+.landing-heading p{color:var(--mut);font-size:14px;margin-top:10px}
+.text-link{color:#ff9a5c;font-size:13px;font-weight:600;white-space:nowrap}
+.text-link:hover{color:#ffbc91;text-decoration:underline;text-underline-offset:5px}
+.landing-events .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.landing-events .land{height:183px}
+.landing-events .event{border-left:1px solid #3b383d;position:relative;background:linear-gradient(155deg,#242429,#18191d);border-radius:9px}
+.landing-events .event:hover{border-color:#ff8645;box-shadow:0 6px 30px #0005;transform:translateY(-4px)}
+.landing-events .land img{transition:transform .35s;object-position:center 44%}
+.landing-events .event:hover .land img{transform:scale(1.045)}
+.landing-events .event h3{font-size:30px;min-height:33px}
+.landing-events .event .body{padding:17px}
+.landing-events .event .cta{color:#ffae77}
+.landing-events .filters{margin-bottom:17px;gap:9px}
+.landing-events .chip{padding:8px 16px}
+.state-box{text-align:center;padding:34px 20px}
+.state-box h3{color:#fff;font-size:28px;margin:0 0 9px}
+.state-box p{margin-bottom:15px}
+.state-box .btn{font-size:12px}
+.landing-how{background:linear-gradient(150deg,#211a19,#15161a 35%);border-block:1px solid #302a2b}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.how-grid article{background:#1d1e22;border:1px solid #38363b;border-radius:8px;padding:24px;position:relative;overflow:hidden;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.how-grid article:before{content:'';width:38px;height:3px;background:#ff8038;position:absolute;top:0;left:24px;transform:skew(-24deg)}
+.how-number{font:800 italic 38px/1 var(--disp);color:#ff9a5c;margin-bottom:13px}
+.how-grid h3{font-size:28px;text-transform:uppercase}
+.how-grid p{color:#b0afb8;font-size:13px;line-height:1.65;margin:12px 0 18px;flex:1}
+.how-grid a{font-size:13px;color:#ffa66d;font-weight:700}
+.how-grid a:hover{text-decoration:underline}
+.community-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+.community-card{padding:30px;min-height:245px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:linear-gradient(90deg,#191716f5,#191716bd 66%,#19171665),url('/assets/arena-player.webp') right 22%/55% auto no-repeat,#1a1819;border:1px solid #57372a;border-radius:9px}
+.community-card h2{max-width:380px;color:#fff;font-size:44px}
+.community-card p{max-width:340px;color:#cbc8cb;font-size:13px;margin:14px 0 18px}
+.ranking-card{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ranking-card .landing-heading{margin-bottom:18px;align-items:center}
+.ranking-card h2{font-size:31px}
+.landing-faq{padding-top:10px!important}
+.landing-faq h2{margin-bottom:22px}
+.faq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.faq-grid details{background:#191a1e;border:1px solid #34353b;border-radius:7px;padding:14px 16px}
+.faq-grid summary{cursor:pointer;color:#e5e4e8;font-weight:600;font-size:13px;line-height:1.6}
+.faq-grid details[open]{border-color:#805039}
+.faq-grid p{color:#b6b4be;font-size:12px;margin:10px 0 0}
+@media(max-width:960px){
+  .landing-events .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .next-art{width:87px}
+  .next-match{gap:12px}
+  .next-clock{padding-left:12px}
+  .site-page .site-header nav{gap:13px}
+}
+@media(max-width:700px){
+  .site-page .site-header .wrap{gap:0 8px}
+  .site-page .site-header .logo{font-size:24px;gap:6px}
+  .site-page .header-login{font-size:12px}
+  .home-landing .landing-hero{min-height:590px;align-items:flex-end}
+  .hero-photo{background-image:url('/assets/arena-home-hero.webp');background-position:70% 0;background-size:auto 69%;background-color:#0c0d10}
+  .landing-hero:before{background:linear-gradient(0deg,#0c0d10 15%,#0c0d10f8 36%,#0c0d10bf 52%,#0c0d1010 76%),linear-gradient(90deg,#0c0d1045,transparent)}
+  .hero-inner{padding-top:240px;padding-bottom:54px}
+  .home-landing .hero-kicker{font-size:9px;letter-spacing:.1em;margin-bottom:14px}
+  .hero-kicker span{width:18px}
+  .home-landing h1{font-size:clamp(63px,14.7vw,98px)}
+  .hero-description{font-size:14px;margin-top:17px}
+  .hero-actions{gap:8px;margin-top:18px}
+  .hero-actions .btn{flex:1;padding:11px 10px;min-height:46px;font-size:12px}.hero-actions .landing-primary span{font-size:17px}
+  .hero-note{font-size:10px;margin-top:14px;gap:4px 6px}
+  .hero-note span{margin-left:5px}
+  .hero-edge{width:110px}
+  .landing-quick{margin-top:-24px}
+  .quick-stats{padding:15px 0}
+  .quick-stats>div{padding:0 6px}
+  .quick-stats strong{font-size:27px}.quick-stats span{font-size:10px}
+  .next-match{padding:12px;flex-wrap:wrap;gap:9px}
+  .next-art{width:68px;min-height:65px;align-self:auto}
+  .next-info{flex-basis:calc(100% - 77px)}
+  .next-info h3{font-size:23px}.next-info p{font-size:11px}
+  .next-clock{border-left:0;padding:0;flex:1;text-align:left}
+  .next-clock .cd{min-width:0;gap:8px}.next-clock .cd b{font-size:22px}.next-clock>small{margin-bottom:5px;font-size:10px}
+  .next-match .btn{padding:8px 12px;font-size:12px}
+  .home-landing section:not(.landing-hero){padding:32px 0}
+  .home-landing h2{font-size:34px}
+  .landing-heading{align-items:flex-start;flex-wrap:wrap;margin-bottom:18px;gap:9px}
+  .landing-heading p{font-size:12px;margin-top:8px}
+  .landing-heading h2:before,.landing-faq h2:before{margin-right:9px;width:5px}
+  .landing-events .grid,.how-grid,.community-grid,.faq-grid{grid-template-columns:minmax(0,1fr)}
+  .landing-events .land{height:174px}
+  .landing-events .chip{padding:7px 12px}
+  .how-grid article{padding:20px}
+  .how-grid h3{font-size:27px}
+  .community-card{padding:24px;background-size:auto,56% auto,auto}
+  .community-card p{max-width:260px}
+  .ranking-card .landing-heading h2{font-size:29px}
+  .landing-faq{padding-top:0!important}
+}
+@media(max-width:360px){
+ .site-page .site-header .logo{font-size:21px}.site-page .site-header .logo i{width:25px;height:25px}
+ .site-page .account-actions{gap:6px}.site-page .header-login{font-size:11px}
+ .hero-actions .btn{font-size:11px;padding-inline:7px}
+ .quick-stats strong{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.landing-events .event:hover,.landing-events .event:hover .land img{transform:none}}

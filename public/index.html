@@ -7,12 +7,13 @@
 <meta name="description" content="Browse and register for Free Fire community tournaments on Fire Arena.">
 <meta name="theme-color" content="#101114">
 <link rel="stylesheet" href="/arena-theme.css">
+<link rel="stylesheet" href="/arena-home.css">
 </head>
 <body class="site-page">
 <header class="site-header"><div class="wrap">
 <a class="logo" href="#home"><i></i><span>FIRE ARENA</span></a>
 <nav><a href="#home" id="n-home">Home</a><a href="#tournaments" id="n-tournaments">Tournaments</a><a href="#ranks" id="n-ranks">Rankings</a><a href="/profile.html">Community</a></nav>
-<div class="account-actions"><span id="alerts" hidden></span><a id="adminbtn" href="/admin.html" hidden>Admin</a><a class="btn" id="authbtn" href="/auth.html">Log in</a></div>
+<div class="account-actions"><span id="alerts" hidden></span><a id="adminbtn" href="/admin.html" hidden>Admin</a><a id="loginlink" class="header-login" href="/auth.html#login">Log in</a><a class="btn" id="authbtn" href="/auth.html#signup">Sign up</a></div>
 </div></header>
 <main id="app"></main>
 <footer><div class="wrap">Fire Arena is a community project and is not affiliated with or endorsed by Garena. </div></footer>
@@ -27,7 +28,7 @@ const formatDate=v=>new Date(v).toLocaleString('en-IN',{day:'numeric',month:'sho
 const title=s=>s[0].toUpperCase()+s.slice(1);
 const sizes={Solo:1,Duo:2,Squad:4,'Clash Squad':4};
 function mapArt(map){return '/assets/arena-'+(/kalahari|desert|outpost/i.test(map)?'outpost':/purgatory|alpine|highland|castle|citadel|ridge/i.test(map)?'citadel':'harbor')+'.webp'}
-let tournaments=[],rankings=[],filter='All',person=null,version=0,countdown=null;
+let tournaments=[],rankings=[],filter='All',person=null,version=0,countdown=null,loading=true,tournamentError='',rankingError='';
 async function api(path,method='GET',data){
  const r=await fetch('/api/tournaments'+path,{method,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
  const result=await r.json().catch(()=>null);
@@ -36,7 +37,7 @@ async function api(path,method='GET',data){
 }
 async function session(){
  const r=await fetch('/api/auth/me',{cache:'no-store'}).catch(()=>null);
- if(r?.ok){const data=await r.json();person=data.user;$('alerts').hidden=false;window.dispatchEvent(new Event('inbox-refresh'));$('authbtn').textContent='Profile';$('authbtn').href='/profile.html';$('adminbtn').hidden=person.role!=='admin'}
+ if(r?.ok){const data=await r.json();person=data.user;$('alerts').hidden=false;$('loginlink').hidden=true;window.dispatchEvent(new Event('inbox-refresh'));$('authbtn').textContent='Profile';$('authbtn').href='/profile.html';$('adminbtn').hidden=person.role!=='admin'}
 }
 function statusLabel(t){return t.status==='open'&&t.taken>=t.slots?'Full':title(t.status)}
 function card(t){
@@ -51,9 +52,13 @@ function card(t){
 }
 function list(showAll=false){
  const rows=tournaments.filter(t=>(showAll||['open','closed','live'].includes(t.status))&&(filter==='All'||filter===t.mode));
- return '<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(m=>'<button class="chip" aria-pressed="'+(filter===m)+'" data-filter="'+m+'">'+m+'</button>').join('')+'</div><div class="grid">'+(rows.length?rows.map(card).join(''):'<p class="empty">No tournaments available in this mode yet.</p>')+'</div>';
+ if(loading)return '<div class="empty state-box" role="status">Loading tournaments…</div>';
+ if(tournamentError)return '<div class="empty state-box" role="alert"><h3>Could not load tournaments</h3><p>Please try again in a moment.</p><button class="btn ghost" data-retry>Retry</button></div>';
+ return '<div class="filters" aria-label="Filter by game mode">'+['All','Solo','Duo','Squad','Clash Squad'].map(m=>'<button class="chip" aria-pressed="'+(filter===m)+'" data-filter="'+m+'">'+m+'</button>').join('')+'</div><div class="grid">'+(rows.length?rows.map(card).join(''):'<div class="empty state-box"><h3>'+(filter==='All'?'No matches listed yet':'No matches in '+esc(filter))+'</h3><p>'+(filter==='All'?'New tournaments will appear here when registration opens.': 'Explore the other game modes to find your next match.')+'</p>'+(filter!=='All'?'<button class="btn ghost" data-filter="All">Show all modes</button>':person?'':'<a class="btn ghost" href="/auth.html#signup">Create your player profile</a>')+'</div>')+'</div>';
 }
 function board(n){
+ if(loading)return '<p role="status">Loading rankings…</p>';
+ if(rankingError)return '<p>Rankings are temporarily unavailable.</p>';
  return rankings.length?'<div class="scroll"><table><tr><th>#</th><th>Captain</th><th style="text-align:right">Points</th></tr>'+rankings.slice(0,n).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/profile.html?u='+encodeURIComponent(r.username)+'">'+esc(r.username)+'</a></td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div>':'<p>No results published yet. Rankings will update after the first match.</p>';
 }
 function cd(time){
@@ -61,12 +66,28 @@ function cd(time){
  return [['Days',Math.floor(d/86400000)],['Hours',pad(Math.floor(d/3600000)%24)],['Mins',pad(Math.floor(d/60000)%60)],['Secs',pad(Math.floor(d/1000)%60)]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
 }
 function home(){
- const upcoming=tournaments.filter(t=>t.status==='open'&&t.taken<t.slots&&new Date(t.startsAt)>Date.now()).sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt))[0];
- countdown=upcoming?.startsAt||null;
- const feature=upcoming?`<div class="next-strip"><div class="next-title"><small>Next tournament</small><h3>${esc(upcoming.name)}</h3></div><div class="cd" id="cd">${cd(countdown)}</div><a class="btn ghost" href="#tournament-${esc(upcoming.id)}">View match →</a></div>`:'';
- return `<div class="hero"><div class="wrap"><div class="hero-brand">FIRE ARENA</div><h1>Compete. Climb. <b>Conquer.</b></h1><p>Compete in Free Fire community tournaments, join your squad and climb the rankings.</p><div class="row"><a class="btn" href="#tournaments">View tournaments →</a><a class="btn ghost" href="${person?'/profile.html':'/auth.html#signup'}">Join community</a></div></div></div>
- <section class="featured"><div class="wrap"><div class="sh"><h2>Featured tournaments</h2><a href="#tournaments">View all →</a></div>${feature}${list()}</div></section>
- <section style="background:var(--bg2)"><div class="wrap split"><div class="panel"><div class="sh"><h2>Top captains</h2><a href="#ranks">Rankings →</a></div>${board(5)}</div><div class="panel"><div class="sh"><h2>How to join</h2></div><div class="join"><div class="step"><b>1</b><div>Create your Fire Arena account.</div></div><div class="step"><b>2</b><div>Choose a tournament and register your complete roster.</div></div><div class="step"><b>3</b><div>Check the tournament page for room credentials.</div></div><div class="step"><b>4</b><div>Play and check the published results.</div></div></div></div></div></section>`;
+ const open=tournaments.filter(t=>t.status==='open'&&t.taken<t.slots&&new Date(t.startsAt)>Date.now()).sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt));
+ const upcoming=open[0];countdown=upcoming?.startsAt||null;
+ const prize=open.reduce((sum,t)=>sum+Number(t.prize||0),0);
+ const slots=open.reduce((sum,t)=>sum+Math.max(0,t.slots-t.taken),0);
+ const signup=person?'/profile.html':'/auth.html#signup';
+ const stats=open.length?`<div class="quick-stats"><div><strong>${open.length}</strong><span>Open tournaments</span></div><div><strong>${inr(prize)}</strong><span>Open tournament prize pools</span></div><div><strong>${slots}</strong><span>Available entry slots</span></div></div>`:`<div class="quick-stats"><div><strong>Free</strong><span>Tournament entry</span></div><div><strong>4 modes</strong><span>Solo, Duo, Squad &amp; Clash Squad</span></div><div><strong>Rankings</strong><span>Track published results</span></div></div>`;
+ const feature=upcoming?`<div class="next-match"><div class="next-art" style="background-image:url('${mapArt(upcoming.map)}')"></div><div class="next-info"><div class="next-status"><span></span>Registration open</div><h3>${esc(upcoming.name)}</h3><p>${esc(upcoming.mode)} · ${esc(upcoming.map)} · ${inr(upcoming.prize)} prize pool</p></div><div class="next-clock"><small>Match starts in</small><div class="cd" id="cd">${cd(countdown)}</div></div><a class="btn" href="#tournament-${esc(upcoming.id)}">Match details →</a></div>`:'';
+ return `<div class="home-landing">
+ <section class="landing-hero"><div class="hero-photo" aria-hidden="true"></div><div class="wrap hero-inner"><div class="hero-copy">
+ <p class="hero-kicker"><span></span> FREE FIRE COMMUNITY TOURNAMENTS</p>
+ <h1>YOUR GAME.<br><b>YOUR ARENA.</b></h1>
+ <p class="hero-description">${person?'Welcome back, '+esc(person.username)+'. Find your next match, team up and climb the rankings.':'Bring your squad. Battle for the top spot. Join free-to-enter tournaments and make your name in the arena.'}</p>
+ <div class="hero-actions"><a class="btn landing-primary" href="${person?'#tournaments':signup}">${person?'Find tournaments':'Create free account'} <span aria-hidden="true">→</span></a><a class="btn ghost" href="${person?signup:'#tournaments'}">${person?'My player profile':'Explore tournaments'}</a></div>
+ ${open.length?'<p class="hero-note"><span>✓</span> Free entry <span>✓</span> Solo to squad <span>✓</span> Player stats</p>':''}
+ </div></div><div class="hero-edge" aria-hidden="true"></div></section>
+ <div class="wrap landing-quick">${stats}${feature}</div>
+ <section class="landing-events"><div class="wrap"><div class="landing-heading"><div><h2>Find your next fight.</h2><p>Choose your game mode and enter a tournament.</p></div><a class="text-link" href="#tournaments">All tournaments →</a></div>${list()}</div></section>
+ <section class="landing-how"><div class="wrap"><div class="landing-heading"><div><h2>From player to competitor.</h2><p>Three simple steps to enter the arena.</p></div></div>
+ <div class="how-grid"><article><span class="how-number">01</span><h3>Create your profile</h3><p>Choose your username, add your Free Fire UID and build your player identity.</p><a href="${signup}">${person?'My profile':'Create an account'} →</a></article><article><span class="how-number">02</span><h3>Join a tournament</h3><p>Pick a game mode and register yourself or your teammates. Entry is free.</p><a href="#tournaments">Find a match →</a></article><article><span class="how-number">03</span><h3>Play &amp; climb</h3><p>Check released room details, compete and follow your published match results.</p><a href="#ranks">View rankings →</a></article></div></div></section>
+ <section class="landing-community"><div class="wrap community-grid"><div class="community-card"><h2>More than a match.</h2><p>Follow other competitors, build your public profile and track your career stats. You control whether your stats are shown on your profile.</p><a class="btn" href="${signup}">${person?'Open my profile':'Join the community'} →</a></div><div class="panel ranking-card"><div class="landing-heading"><h2>Top captains</h2><a class="text-link" href="#ranks">Rankings →</a></div>${board(5)}</div></div></section>
+ <section class="landing-faq"><div class="wrap"><h2>New to Fire Arena?</h2><div class="faq-grid"><details><summary>Do I have to pay to enter?</summary><p>No. Fire Arena tournaments are free to enter.</p></details><details><summary>Where do I get my room details?</summary><p>After you register, the room ID and password appear on your tournament page once released by the organizer.</p></details><details><summary>How do I see my match stats?</summary><p>Published results update career stats on your profile. You can choose whether other players can view those stats.</p></details></div></div></section>
+ </div>`;
 }
 function roster(t){
  return '<form id="join-form"><label for="team">Team / entry name</label><input id="team" required minlength="2" maxlength="60" placeholder="e.g. Team Venom" value="'+(t.mode==='Solo'?esc(person.username):'')+'">'+Array.from({length:sizes[t.mode]},(_,i)=>'<div class="roster-row"><strong>'+(i===0?'You · Captain':'Player '+(i+1))+'</strong><label>In-game name<input name="ign" required maxlength="40" placeholder="Free Fire name"></label><label>Free Fire UID<input name="uid" required inputmode="numeric" pattern="[0-9]{9,12}" maxlength="12" value="'+(i===0?esc(person.ffUid||''):'')+'" placeholder="9–12 digits"></label></div>').join('')+'<button type="submit" class="btn" style="width:100%">Join for free</button></form>';
@@ -114,21 +135,26 @@ async function render(){
    app.innerHTML='<section><div class="wrap"><div class="sh"><h2>Rankings</h2></div><div class="panel cut">'+board(100)+'</div></div></section>';
    try{
      const latest=await api('/rankings');
-     if(token!==version)return;rankings=latest;
+     if(token!==version)return;rankings=latest;rankingError='';loading=false;
      app.querySelector('.panel').innerHTML=board(100);
    }catch(e){if(token===version)app.querySelector('.panel').insertAdjacentHTML('beforeend','<p role="alert">Could not refresh rankings. Please try again later.</p>')}
  }
  else app.innerHTML=home();
 }
 async function load(){
- app.innerHTML='<section><div class="wrap">Loading Fire Arena…</div></section>';
- try{[tournaments,rankings]=await Promise.all([api(''),api('/rankings'),session()]);await render()}
- catch(e){app.innerHTML='<section><div class="wrap"><p>'+esc(e.message)+'</p><button class="btn ghost" data-retry>Try again</button></div></section>'}
+ loading=true;tournamentError='';rankingError='';
+ // First-time visitors see the landing page even before the network responds.
+ if(!route().id&&route().h==='home')app.innerHTML=home();
+ else app.innerHTML='<section><div class="wrap">Loading Fire Arena…</div></section>';
+ const [matches,ranks]=await Promise.allSettled([api(''),api('/rankings'),session()]);
+ if(matches.status==='fulfilled')tournaments=matches.value;else tournamentError=matches.reason?.message||'Unable to load tournaments.';
+ if(ranks.status==='fulfilled')rankings=ranks.value;else rankingError=ranks.reason?.message||'Unable to load rankings.';
+ loading=false;await render();
 }
-async function refresh(){tournaments=await api('');await render()}
+async function refresh(){tournaments=await api('');tournamentError='';await render()}
 app.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.filter){filter=b.dataset.filter;render()}
+ if(b.dataset.filter){filter=b.dataset.filter;await render();app.querySelector('[data-filter="'+filter+'"]')?.focus({preventScroll:true})}
  if(b.hasAttribute('data-scroll-register'))$('registration').scrollIntoView({block:'start'});
  if(b.hasAttribute('data-retry'))load();
  if(b.hasAttribute('data-refresh')){b.disabled=true;try{await refresh()}catch(e){$('notice').textContent=e.message;b.disabled=false}}
