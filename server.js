@@ -10,6 +10,7 @@ app.use(cookieParser());
 
 let connecting;
 app.use('/api', async (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
   if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
     console.error('Missing MONGO_URI or JWT_SECRET');
     return res.status(503).json({ message: 'Server configuration incomplete.' });
@@ -27,6 +28,7 @@ app.use('/api', async (req, res, next) => {
   next();
 });
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/tournaments', require('./routes/tournaments'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 module.exports = app;

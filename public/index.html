@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fire Arena – Free Fire Tournaments</title>
-<meta name="claude:search" content="Prototype of a Free Fire esports tournament community site. Browse upcoming squad, duo and solo tournaments, see prize pools, a live countdown, a leaderboard, and register a team. Dark black and orange battle-royale gaming look, similar to esports tournament hubs.">
+<meta name="description" content="Browse and register for Free Fire community tournaments on Fire Arena.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -110,72 +110,139 @@ input:focus,select:focus{border-color:var(--or);outline:0}
 @media(max-width:820px){.hero .wrap,.split,.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav a{padding:2px 8px;font-size:19px}.logo span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:520px){header .wrap{height:auto;flex-wrap:wrap;padding-block:8px}header nav{order:3;width:100%;justify-content:center}}
+
+[hidden]{display:none!important}
+.account-actions{display:flex;align-items:center;gap:12px}
+#adminbtn{font-family:var(--disp);color:var(--yl);font-size:21px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.panel h3{font-size:32px;margin:0 0 14px}
+.room-details{word-break:break-word}
+.roster-row{background:var(--bg);padding:12px;margin:12px 0;border:1px solid var(--line)}
+.roster-row strong{font-size:14px;color:var(--yl)}
+.inline-label{font-size:14px;color:var(--mut)}
+#notice{min-height:1px}
+@media(max-width:520px){.account-actions{gap:8px}#adminbtn{font-size:18px}.hero{padding:36px 0}.drop h3{font-size:34px}.sh h2{font-size:36px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="logo" href="#home"><i></i><span>FIRE ARENA</span></a>
 <nav><a href="#home" id="n-home">Home</a><a href="#tournaments" id="n-tournaments">Tournaments</a><a href="#ranks" id="n-ranks">Rankings</a></nav>
-<a class="btn" id="authbtn" href="/auth.html" style="font-size:19px;padding:4px 18px">Log in</a>
+<div class="account-actions"><a id="adminbtn" href="/admin.html" hidden>Admin</a><a class="btn" id="authbtn" href="/auth.html" style="font-size:19px;padding:4px 18px">Log in</a></div>
 </div></header>
 <main id="app"></main>
-<footer><div class="wrap">Fire Arena is a community project and is not affiliated with or endorsed by Garena. Prototype with sample data.</div></footer>
+<footer><div class="wrap">Fire Arena is a community project and is not affiliated with or endorsed by Garena. </div></footer>
 
 <script>
-var T=[
-{id:1,name:'Booyah Bash',mode:'Squad',map:'Bermuda',fee:50,prize:5000,slots:48,taken:41,g:['#7a1d00','#ff7a00'],days:2,st:'Open',rules:['Squads of 4 players, 1 substitute allowed','Room ID and password are shared 15 minutes before start','Emulator players are not allowed','Any hack or teaming leads to a ban']},
-{id:2,name:'Clash Squad Cup',mode:'Clash Squad',map:'Purgatory',fee:0,prize:2000,slots:32,taken:32,g:['#4a0d1a','#ff3b30'],days:0,st:'Live',rules:['4v4 best of 7 rounds','Default character skills only','No pausing during rounds','Admin decision on disputes is final']},
-{id:3,name:'Solo Sniper Rush',mode:'Solo',map:'Kalahari',fee:20,prize:1500,slots:50,taken:23,g:['#0d2a4a','#2d9cff'],days:4,st:'Open',rules:['Solo players only','Max 1 account per person','Screenshots of results needed for points','Late joiners are removed']},
-{id:4,name:'Duo Domination',mode:'Duo',map:'Alpine',fee:30,prize:3000,slots:25,taken:9,g:['#2a1a4a','#9b5cff'],days:6,st:'Open',rules:['Teams of 2 players','Both players need verified profiles','Kill points plus placement points','Prize split equally in duo']}];
-var L=[['NightWolf_IN','Team Venom',1840],['RaviXD','Desi Drift',1722],['PriyaGG','Pink Storm',1655],['KaalBhairav','Team Venom',1590],['SniperSid','Alpha Gen',1478],['HeadshotHaq','Desi Drift',1402]];
-var app=document.getElementById('app'),filter='All',tab='Overview',joined={};
-function inr(n){return n?'₹'+n.toLocaleString('en-IN'):'Free'}
-var end=Date.now()+2*864e5+3*36e5+14*6e4;
-function cd(){var d=Math.max(0,end-Date.now()),p=function(n){return String(n).padStart(2,'0')};
-return[['Days',Math.floor(d/864e5)],['Hours',p(Math.floor(d/36e5)%24)],['Mins',p(Math.floor(d/6e4)%60)],['Secs',p(Math.floor(d/1e3)%60)]].map(function(x){return'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('')}
-function card(t){var pc=Math.round(t.taken/t.slots*100);
-return'<a class="tc cut" href="#tournament-'+t.id+'" style="--g1:'+t.g[0]+';--g2:'+t.g[1]+'"><div class="top"><span class="mode">'+t.mode+'</span><span class="mode '+(t.st=='Live'?'live':'')+'">'+(t.st=='Live'?'● LIVE':t.taken>=t.slots?'FULL':'Open')+'</span></div><div class="bd"><h3>'+t.name+'</h3><div class="meta"><span>Prize pool <strong>'+inr(t.prize)+'</strong></span><span>Entry <strong>'+inr(t.fee)+'</strong></span></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="meta"><span>'+t.taken+'/'+t.slots+' slots</span><span>'+t.map+'</span></div></div></a>'}
-function board(n){return'<div class="scroll"><table><tr><th>#</th><th>Player</th><th>Team</th><th style="text-align:right">Points</th></tr>'+L.slice(0,n).map(function(r,i){return'<tr><td>'+(i+1)+'</td><td>'+r[0]+'</td><td style="color:var(--mut)">'+r[1]+'</td><td class="pts">'+r[2]+'</td></tr>'}).join('')+'</table></div>'}
-function list(){var f=T.filter(function(t){return filter=='All'||t.mode==filter});
-return'<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(function(m){return'<button class="chip" aria-pressed="'+(m==filter)+'" data-f="'+m+'">'+m+'</button>'}).join('')+'</div><div class="grid">'+(f.length?f.map(card).join(''):'<p>No tournaments in this mode yet. Check back soon.</p>')+'</div>'}
-function home(){var f=T[0];
-return'<div class="hero"><div class="wrap"><div><span class="tag">Season 1 · Registrations open</span><h1>Drop in.<br><b>Win the Booyah.</b></h1><p>Daily and weekly Free Fire tournaments for the community. Register your squad, play the match, climb the rankings and win prizes.</p><div class="row"><a class="btn" href="#tournaments">Browse tournaments</a><a class="btn ghost" href="#ranks">View rankings</a></div></div>'+
-'<div class="drop cut"><div class="t">Next big match</div><h3>'+f.name+'</h3><div class="cd" id="cd">'+cd()+'</div><div class="prize"><div><span style="color:var(--mut);font-size:13px">Prize pool</span><br><b>'+inr(f.prize)+'</b></div><div style="text-align:right;color:var(--mut)">'+(f.slots-f.taken)+' slots left</div></div><a class="btn" href="#tournament-1" style="display:block;text-align:center">Register squad</a></div></div></div>'+
-'<div class="stats"><div><b>12,480</b><span>Players</span></div><div><b>310</b><span>Tournaments played</span></div><div><b>₹4.2L</b><span>Prizes won</span></div><div><b>1,150</b><span>Squads</span></div></div>'+
-'<section><div class="wrap"><div class="sh"><h2>Upcoming matches</h2></div>'+list()+'</div></section>'+
-'<section style="background:var(--bg2)"><div class="wrap split"><div class="panel cut"><div class="sh" style="margin-bottom:10px"><h2 style="font-size:38px">Top players</h2></div>'+board(5)+'</div><div class="panel cut"><div class="sh" style="margin-bottom:10px"><h2 style="font-size:38px">How to join</h2></div><div class="join"><div class="step"><b>1</b><div>Create your account with your in-game name and UID.</div></div><div class="step"><b>2</b><div>Pick a tournament and register your squad.</div></div><div class="step"><b>3</b><div>Get the room ID and password before the match.</div></div><div class="step"><b>4</b><div>Play, submit results and collect your prize.</div></div></div></div></div></section>'}
-function tours(){return'<section><div class="wrap"><div class="sh"><h2>All tournaments</h2></div>'+list()+'</div></section>'}
-function ranks(){return'<section><div class="wrap"><div class="sh"><h2>Rankings</h2></div><div class="panel cut">'+board(6)+'</div></div></section>'}
-function detail(id){var t=T.filter(function(x){return x.id==id})[0];if(!t)return tours();var full=t.taken>=t.slots,j=joined[id];
-var body;
-if(tab=='Overview')body='<div class="kv"><div><span>Mode</span><b>'+t.mode+'</b></div><div><span>Map</span><b>'+t.map+'</b></div><div><span>Entry fee</span><b>'+inr(t.fee)+'</b></div><div><span>Slots</span><b>'+t.taken+' / '+t.slots+'</b></div><div><span>Starts</span><b>'+(t.days?'In '+t.days+' days, 8:00 PM':'Happening now')+'</b></div><div><span>Format</span><b>3 matches, total points</b></div></div>';
-else if(tab=='Prizes')body='<div class="pz"><div><span>1st place</span><span>'+inr(Math.round(t.prize*.5))+'</span></div><div><span>2nd place</span><span>'+inr(Math.round(t.prize*.3))+'</span></div><div><span>3rd place</span><span>'+inr(Math.round(t.prize*.2))+'</span></div></div>';
-else if(tab=='Rules')body='<ul class="r">'+t.rules.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul>';
-else body=j?'<div class="ok">Room ID and password appear here 15 minutes before the match. Keep this page open.</div>':'<div class="lock">Register first to unlock the room ID and password.</div>';
-var reg=j?'<div class="ok"><b style="font:700 26px var(--disp)">You are registered</b><br>Squad <b>'+j+'</b> is in. Check the Room tab before the match.</div>':full?'<p>This tournament is full. Try another one.</p><a class="btn" href="#tournaments">See others</a>':
-'<div class="t" style="font:600 22px var(--disp);color:var(--yl)">Register your '+t.mode.toLowerCase()+'</div><div id="form"><label for="tn">Team name</label><input id="tn" placeholder="e.g. Team Venom"><label for="ig">Your in-game name</label><input id="ig" placeholder="Free Fire name"><label for="uid">Free Fire UID</label><input id="uid" inputmode="numeric" placeholder="9 to 12 digits"><p id="err" style="color:var(--red);min-height:22px;margin:8px 0 0;font-size:14px"></p><button class="btn" id="go" style="width:100%;margin-top:6px">Pay '+inr(t.fee)+' and join</button><p style="color:var(--mut);font-size:12px">Prototype: no real payment is taken.</p></div>';
-return'<div class="dh" style="--g1:'+t.g[0]+';--g2:'+t.g[1]+'"><div class="wrap"><a class="back" href="#tournaments">← All tournaments</a><br><span class="tag">'+(t.st=='Live'?'● Live now':t.mode)+'</span><h1>'+t.name+'</h1></div></div>'+
-'<div class="wrap dgrid"><div class="panel cut"><div class="tabs" role="tablist">'+['Overview','Prizes','Rules','Room'].map(function(x){return'<button class="tab" role="tab" aria-selected="'+(x==tab)+'" data-t="'+x+'">'+x+'</button>'}).join('')+'</div>'+body+'</div><div class="panel cut"><div class="prize" style="border:0;padding:0"><div><span style="color:var(--mut);font-size:13px">Prize pool</span><br><b>'+inr(t.prize)+'</b></div><div style="text-align:right;color:var(--mut)">'+(t.slots-t.taken)+' slots left</div></div><div class="bar"><i style="width:'+Math.round(t.taken/t.slots*100)+'%"></i></div>'+reg+'</div></div><div style="height:40px"></div>'}
-function toast(m){var e=document.createElement('div');e.className='toast cut';e.textContent=m;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
-function render(){var h=(location.hash||'#home').slice(1),m=h.match(/^tournament-(\d+)$/);
-['home','tournaments','ranks'].forEach(function(n){var e=document.getElementById('n-'+n);e.className=(h==n||(n=='tournaments'&&m))?'on':''});
-app.innerHTML=m?detail(m[1]):h=='tournaments'?tours():h=='ranks'?ranks():home();
-if(!m)tab='Overview'}
-app.addEventListener('click',function(e){var c=e.target.closest('[data-f]'),t=e.target.closest('[data-t]'),g=e.target.closest('#go');
-if(c){filter=c.dataset.f;render()}
-if(t){tab=t.dataset.t;render()}
-if(g){var id=(location.hash.match(/\d+/)||[])[0],n=document.getElementById('tn').value.trim(),u=document.getElementById('uid').value.trim(),i=document.getElementById('ig').value.trim(),er=document.getElementById('err');
-if(!n||!i){er.textContent='Enter your team name and in-game name.';return}
-if(!/^\d{9,12}$/.test(u)){er.textContent='UID must be 9 to 12 digits.';return}
-joined[id]=n;T.filter(function(x){return x.id==id})[0].taken++;render();toast('Registered!')}});
-window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
-setInterval(function(){var e=document.getElementById('cd');if(e)e.innerHTML=cd()},1000);
-render();
+'use strict';
+const $=id=>document.getElementById(id), app=$('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const formatDate=v=>new Date(v).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const title=s=>s[0].toUpperCase()+s.slice(1);
+const sizes={Solo:1,Duo:2,Squad:4,'Clash Squad':4};
+const gradients={Solo:['#0d2a4a','#2d9cff'],Duo:['#2a1a4a','#9b5cff'],Squad:['#7a1d00','#ff7a00'],'Clash Squad':['#4a0d1a','#ff3b30']};
+let tournaments=[],rankings=[],filter='All',person=null,version=0,countdown=null;
+async function api(path,method='GET',data){
+ const r=await fetch('/api/tournaments'+path,{method,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const result=await r.json().catch(()=>null);
+ if(!r.ok||!result)throw Error(result?.message||'Unable to complete request.');
+ return result;
+}
+async function session(){
+ const r=await fetch('/api/auth/me',{cache:'no-store'}).catch(()=>null);
+ if(r?.ok){const data=await r.json();person=data.user;$('authbtn').textContent='Profile';$('authbtn').href='/profile.html';$('adminbtn').hidden=person.role!=='admin'}
+}
+function statusLabel(t){return t.status==='open'&&t.taken>=t.slots?'Full':title(t.status)}
+function card(t){
+ const g=gradients[t.mode]||gradients.Squad;
+ return '<a class="tc cut" href="#tournament-'+esc(t.id)+'" style="--g1:'+g[0]+';--g2:'+g[1]+'"><div class="top"><span class="mode">'+esc(t.mode)+'</span><span class="mode '+(t.status==='live'?'live':'')+'">'+esc(statusLabel(t))+'</span></div><div class="bd"><h3>'+esc(t.name)+'</h3><div class="meta"><span>Prize pool <strong>'+inr(t.prize)+'</strong></span><span>Entry <strong>Free</strong></span></div><div class="bar"><i style="width:'+Math.min(100,t.taken/t.slots*100)+'%"></i></div><div class="meta"><span>'+t.taken+'/'+t.slots+' slots</span><span>'+esc(t.map)+'</span></div><p class="inline-label" style="margin:0">'+esc(formatDate(t.startsAt))+'</p></div></a>';
+}
+function list(showAll=false){
+ const rows=tournaments.filter(t=>(showAll||['open','closed','live'].includes(t.status))&&(filter==='All'||filter===t.mode));
+ return '<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(m=>'<button class="chip" aria-pressed="'+(filter===m)+'" data-filter="'+m+'">'+m+'</button>').join('')+'</div><div class="grid">'+(rows.length?rows.map(card).join(''):'<p>No tournaments available in this mode yet.</p>')+'</div>';
+}
+function board(n){
+ return rankings.length?'<div class="scroll"><table><tr><th>#</th><th>Captain</th><th>Matches</th><th>Kills</th><th style="text-align:right">Points</th></tr>'+rankings.slice(0,n).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/profile.html?u='+encodeURIComponent(r.username)+'">'+esc(r.username)+'</a></td><td>'+r.matches+'</td><td>'+r.kills+'</td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div>':'<p>No results published yet. Rankings will update after the first match.</p>';
+}
+function cd(time){
+ const d=Math.max(0,new Date(time)-Date.now()),pad=n=>String(n).padStart(2,'0');
+ return [['Days',Math.floor(d/86400000)],['Hours',pad(Math.floor(d/3600000)%24)],['Mins',pad(Math.floor(d/60000)%60)],['Secs',pad(Math.floor(d/1000)%60)]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+}
+function home(){
+ const upcoming=tournaments.filter(t=>t.status==='open'&&t.taken<t.slots).sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt))[0];
+ countdown=upcoming?.startsAt||null;
+ const feature=upcoming?'<div class="t">Next tournament</div><h3>'+esc(upcoming.name)+'</h3><div class="cd" id="cd">'+cd(countdown)+'</div><div class="prize"><div><small>Prize pool</small><br><b>'+inr(upcoming.prize)+'</b></div><div class="inline-label">'+(upcoming.slots-upcoming.taken)+' slots left</div></div><a class="btn" href="#tournament-'+esc(upcoming.id)+'" style="display:block;text-align:center">View tournament</a>':'<div class="t">Upcoming events</div><h3>Ready for the next drop?</h3><p>New tournaments will appear here when registrations open.</p><a class="btn ghost" href="#tournaments">Browse tournaments</a>';
+ return '<div class="hero"><div class="wrap"><div><h1>Drop in.<br><b>Win the Booyah.</b></h1><p>Join Free Fire community tournaments, compete alongside your squad and climb the rankings.</p><div class="row"><a class="btn" href="#tournaments">Browse tournaments</a><a class="btn ghost" href="#ranks">View rankings</a></div></div><div class="drop cut">'+feature+'</div></div></div>'+
+ '<section><div class="wrap"><div class="sh"><h2>Upcoming matches</h2></div>'+list()+'</div></section>'+
+ '<section style="background:var(--bg2)"><div class="wrap split"><div class="panel cut"><div class="sh"><h2 style="font-size:38px">Top captains</h2></div>'+board(5)+'</div><div class="panel cut"><div class="sh"><h2 style="font-size:38px">How to join</h2></div><div class="join"><div class="step"><b>1</b><div>Create your Fire Arena account.</div></div><div class="step"><b>2</b><div>Choose a tournament and register your complete roster.</div></div><div class="step"><b>3</b><div>Check the tournament page for room credentials.</div></div><div class="step"><b>4</b><div>Play and check the published results.</div></div></div></div></div></section>';
+}
+function roster(t){
+ return '<form id="join-form"><label for="team">Team / entry name</label><input id="team" required minlength="2" maxlength="60" placeholder="e.g. Team Venom" value="'+(t.mode==='Solo'?esc(person.username):'')+'">'+Array.from({length:sizes[t.mode]},(_,i)=>'<div class="roster-row"><strong>'+(i===0?'You · Captain':'Player '+(i+1))+'</strong><label>In-game name<input name="ign" required maxlength="40" placeholder="Free Fire name"></label><label>Free Fire UID<input name="uid" required inputmode="numeric" pattern="[0-9]{9,12}" maxlength="12" value="'+(i===0?esc(person.ffUid||''):'')+'" placeholder="9–12 digits"></label></div>').join('')+'<button type="submit" class="btn" style="width:100%">Join for free</button></form>';
+}
+function detail(t,mine){
+ const g=gradients[t.mode]||gradients.Squad, entry=mine?.registration;
+ let join;
+ if(entry){
+   join='<div class="ok"><b>Registration confirmed</b><br>'+esc(entry.teamName)+'</div><h3 style="margin:20px 0 8px">Room access</h3>'+
+   (mine.room?'<div class="room-details ok"><p>Room ID <strong>'+esc(mine.room.id)+'</strong></p><p>Password <strong>'+esc(mine.room.password)+'</strong></p></div>':'<div class="lock">'+(['completed','cancelled'].includes(t.status)?'This tournament has ended.':'Room credentials will appear when the organizer releases them.')+'</div>')+
+   '<div class="row" style="margin-top:12px"><button class="btn ghost" data-refresh>Refresh</button>'+(t.status==='open'?'<button class="btn ghost" data-withdraw="'+esc(t.id)+'">Withdraw</button>':'')+'</div>';
+ }else if(t.status!=='open')join='<p>Registration is '+esc(t.status)+'.</p>';
+ else if(t.taken>=t.slots)join='<p>This tournament is full.</p>';
+ else if(!person)join='<p>Sign in to register your roster.</p><a class="btn" href="/auth.html">Log in / Sign up</a>';
+ else if(mine?.error)join='<p role="alert">'+esc(mine.error)+'</p><button class="btn ghost" data-refresh>Try again</button>';
+ else join=roster(t);
+ const results=t.results?.length?'<div class="panel cut" style="margin-top:20px"><h3>Match results</h3><div class="scroll"><table><tr><th>Place</th><th>Entry</th><th>Kills</th><th>Points</th></tr>'+t.results.map(r=>'<tr><td>'+r.placement+'</td><td>'+esc(r.teamName)+'<br><small>@'+esc(r.username)+'</small></td><td>'+r.kills+'</td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div></div>':'';
+ return '<div class="dh" style="--g1:'+g[0]+';--g2:'+g[1]+'"><div class="wrap"><a class="back" href="#tournaments">← All tournaments</a><br><span class="tag">'+esc(statusLabel(t))+'</span><h1>'+esc(t.name)+'</h1></div></div><div class="wrap dgrid" style="padding-bottom:36px"><div><div class="panel cut"><h3>Match overview</h3><div class="kv"><div><span>Mode</span><b>'+esc(t.mode)+'</b></div><div><span>Map</span><b>'+esc(t.map)+'</b></div><div><span>Entry</span><b>Free</b></div><div><span>Slots</span><b>'+t.taken+' / '+t.slots+'</b></div><div style="grid-column:1/-1"><span>Starts</span><b>'+esc(formatDate(t.startsAt))+'</b></div></div><h3 style="margin-top:24px">Rules</h3>'+(t.rules.length?'<ul class="r">'+t.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'<p>No additional rules.</p>')+'</div>'+results+'</div><div class="panel cut"><div class="prize" style="border:0;padding:0"><div><small>Prize pool</small><br><b>'+inr(t.prize)+'</b></div><div class="inline-label">'+(t.slots-t.taken)+' slots left</div></div><div class="bar"><i style="width:'+Math.min(100,t.taken/t.slots*100)+'%"></i></div><div id="notice" role="alert" style="color:#ff9580"></div>'+join+'</div></div>';
+}
+function route(){
+ const h=(location.hash||'#home').slice(1);return {h,id:h.match(/^tournament-([a-f0-9]{24})$/i)?.[1]};
+}
+async function render(){
+ const token=++version,{h,id}=route();countdown=null;
+ for(const n of ['home','tournaments','ranks'])$('n-'+n).className=(h===n||(n==='tournaments'&&id))?'on':'';
+ if(id){
+   app.innerHTML='<section><div class="wrap">Loading tournament…</div></section>';
+   try{
+    const [t,mine]=await Promise.all([api('/'+id),person?api('/'+id+'/mine').catch(e=>({error:e.message})):null]);
+    if(token!==version)return;app.innerHTML=detail(t,mine);
+   }catch(e){if(token===version)app.innerHTML='<section><div class="wrap"><p>'+esc(e.message)+'</p><a class="btn" href="#tournaments">Back to tournaments</a></div></section>'}
+ }else if(h==='tournaments')app.innerHTML='<section><div class="wrap"><div class="sh"><h2>All tournaments</h2></div>'+list(true)+'</div></section>';
+ else if(h==='ranks'){
+   app.innerHTML='<section><div class="wrap"><div class="sh"><h2>Rankings</h2></div><div class="panel cut">'+board(100)+'</div></div></section>';
+   try{
+     const latest=await api('/rankings');
+     if(token!==version)return;rankings=latest;
+     app.querySelector('.panel').innerHTML=board(100);
+   }catch(e){if(token===version)app.querySelector('.panel').insertAdjacentHTML('beforeend','<p role="alert">Could not refresh rankings. Please try again later.</p>')}
+ }
+ else app.innerHTML=home();
+}
+async function load(){
+ app.innerHTML='<section><div class="wrap">Loading Fire Arena…</div></section>';
+ try{[tournaments,rankings]=await Promise.all([api(''),api('/rankings'),session()]);await render()}
+ catch(e){app.innerHTML='<section><div class="wrap"><p>'+esc(e.message)+'</p><button class="btn ghost" data-retry>Try again</button></div></section>'}
+}
+async function refresh(){tournaments=await api('');await render()}
+app.onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.filter){filter=b.dataset.filter;render()}
+ if(b.hasAttribute('data-retry'))load();
+ if(b.hasAttribute('data-refresh')){b.disabled=true;try{await refresh()}catch(e){$('notice').textContent=e.message;b.disabled=false}}
+ if(b.dataset.withdraw&&confirm('Withdraw this registration?')){
+    b.disabled=true;try{await api('/'+b.dataset.withdraw+'/join','DELETE');await refresh()}catch(e){$('notice').textContent=e.message;b.disabled=false}
+ }
+};
+app.onsubmit=async e=>{
+ if(e.target.id!=='join-form')return;
+ e.preventDefault();const b=e.submitter, id=route().id;
+ const players=[...e.target.querySelectorAll('.roster-row')].map(row=>({ign:row.querySelector('[name=ign]').value,uid:row.querySelector('[name=uid]').value}));
+ b.disabled=true;$('notice').textContent='';
+ try{await api('/'+id+'/join','POST',{teamName:$('team').value,players});await refresh()}
+ catch(e){if($('notice'))$('notice').textContent=e.message;b.disabled=false}
+};
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+setInterval(()=>{if(countdown&&$('cd'))$('cd').innerHTML=cd(countdown)},1000);
+load();
 </script>
-<script>
-fetch('/api/auth/me').then(function(r){return r.ok?r.json():null}).then(function(d){
-  if(!d)return;var b=document.getElementById('authbtn');b.textContent='Profile';b.href='/profile.html';
-}).catch(function(){});
-</script>
-</body>
-</html>
+</body></html>
