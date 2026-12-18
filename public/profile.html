@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player profile · Fire Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#391e22,transparent 55%),#0c0d12;color:#fff;font:16px Barlow,Arial,sans-serif;min-height:100vh}
+header,main{max-width:940px;margin:auto;padding:22px}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+a{color:inherit;text-decoration:none}header>a{font:italic 700 28px Teko,Impact,sans-serif}em{color:#ff783e}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}
+section{border-radius:20px;overflow:hidden;border:1px solid #35343b;background:#191a21;min-width:0}
+.pad,section+section{padding:24px}
+.banner{height:138px;background:repeating-linear-gradient(122deg,transparent 0 46px,#ffd69522 46px 48px),linear-gradient(122deg,#461322,#fa4a1a 62%,#ff9940);position:relative;overflow:hidden}
+.banner:after{content:'FA';position:absolute;right:6%;top:-40px;font:italic 1000 190px/1 Arial;letter-spacing:-23px;color:#1d101998;transform:skew(-10deg)}
+#avatar{position:relative;margin-top:-74px;border:5px solid #191a21;background:#322536;border-radius:26px;height:100px;width:100px;display:grid;place-items:center;font:italic bold 42px Arial;color:#ff9857}
+button,input,textarea{font:inherit;color:inherit;border:1px solid #41424a;border-radius:10px;background:#25262f;padding:11px 14px}
+button{font-weight:600;cursor:pointer}button:hover,a:hover{color:#ff995b}button:disabled{opacity:.6}
+.primary{background:#ff803e;color:#180b06;border-color:transparent}.primary:hover{background:#ffa362;color:#111}
+h1,h2,p{overflow-wrap:anywhere;margin:0}h1{margin-top:18px;font-size:28px}h2{font-size:21px}small,#handle,#email,#counter{color:#b4b5c4}#email,#handle{margin-top:5px}
+#bio{white-space:pre-wrap;margin:20px 0;line-height:1.5}
+.stats{display:flex;gap:10px;margin-top:20px}.stats button{flex:1;background:#101117;border:none;font-weight:400;color:#bbbcca}.stats strong{display:block;font-size:23px;color:#fff}.stats button:hover strong{color:#ff8841}
+textarea,input{width:100%;background:#101117;margin:16px 0 10px}textarea{resize:vertical}
+#results a{display:flex;align-items:center;gap:12px;border-bottom:1px solid #32333d;padding:13px 0;font-weight:600}
+#results a:before{content:attr(data-initial);color:#ff955b;background:#36262a;border-radius:12px;width:36px;line-height:36px;text-align:center}#results a:after{content:'›';margin-left:auto;color:#ffa269}
+#results p,#more{margin-top:16px}#error{color:#ff968f;text-align:center}button[hidden],[hidden]{display:none}
+@media(max-width:720px){main{grid-template-columns:1fr}header,main{padding:14px}header>a{font-size:21px}header button{font-size:14px;padding:9px}.pad,section+section{padding:18px}.banner{height:110px}}
+</style>
+<header><a href="/">FIRE <em>ARENA</em></a><div class="actions"><a href="/profile.html" id="mine" hidden>My profile</a><button id="logout">Log out</button></div></header>
+<p id="error" role="alert"></p>
+<main>
+<section><div class="banner"></div><div class="pad">
+<div class="row"><div id="avatar">FA</div><button id="action" hidden></button></div>
+<h1 id="name">Loading profile…</h1><p id="handle"></p><p id="email"></p>
+<p id="bio"></p>
+<form id="editor" hidden><textarea rows="3" maxlength="160" id="draft" aria-label="Public bio" placeholder="Favourite map, playstyle or squad…"></textarea>
+<div class="row"><small id="counter"></small><button type="button" id="cancel">Cancel</button><button class="primary">Save bio</button></div></form>
+<div class="stats"><button id="followers"><strong>–</strong>Followers</button><button id="following"><strong>–</strong>Following</button></div>
+</div></section>
+<section><div class="row"><h2 id="title">Find players</h2><button hidden id="reset">Search</button></div>
+<input type="search" id="query" placeholder="Search by username" maxlength="20" aria-label="Search players">
+<div id="results" aria-live="polite"></div><button id="more" hidden>Show more</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const user=new URLSearchParams(location.search).get('u')||'~';
+const base='profile/'+(/^[a-z0-9_]{3,20}$/.test(user)?user:'~');
+let player,mode='',offset=0,version=0,timer;
+function fail(e){$('error').textContent=e.message; }
+async function api(path,method='GET',data){
+ const r=await fetch('/api/auth/'+path,{method,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(r.status===401){location.replace('/auth.html');throw Error('Please log in.')}
+ const result=await r.json().catch(()=>null);
+ if(!r.ok||!result)throw Error(result?.message||'Request failed. Please try again.');
+ return result;
+}
+async function load(){
+ const p=player=await api(base);
+ $('avatar').textContent=p.username.slice(0,2).toUpperCase();
+ $('mine').hidden=p.own;
+ $('name').textContent=p.own?p.fullName:'@'+p.username;
+ $('handle').textContent=p.own?'@'+p.username:'';
+ $('email').textContent=p.own?p.email:'';
+ $('bio').textContent=p.bio||(p.own?'Add a public bio so other players can get to know you.':'No bio yet.');
+ for(const k of ['followers','following'])$(k).firstElementChild.textContent=p[k];
+ $('action').textContent=p.own?'Edit bio':p.followed?'Unfollow':'Follow';
+ $('action').className=!p.own&&!p.followed?'primary':'';
+ $('action').hidden=false;
+}
+function edit(active){
+ $('editor').hidden=!active;$('bio').hidden=active;$('action').hidden=active;
+ if(active){$('draft').value=player.bio||'';$('draft').oninput();$('draft').focus()}
+}
+$('draft').oninput=()=>$('counter').textContent='Public · '+$('draft').value.length+'/160';
+$('cancel').onclick=()=>edit(false);
+$('editor').onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter||$('editor').lastElementChild.lastElementChild;
+ b.disabled=true;$('error').textContent='';
+ try{const d=await api('profile','PATCH',{bio:$('draft').value});player.bio=d.bio;$('bio').textContent=d.bio||'Add a public bio.';edit(false)}
+ catch(e){fail(e)}finally{b.disabled=false}
+};
+$('action').onclick=async()=>{
+ if(player.own)return edit(true);
+ $('action').disabled=true;$('error').textContent='';
+ try{await api(base+'/follow','PUT',{follow:!player.followed});await load();if(mode)await list(mode)}
+ catch(e){fail(e)}finally{$('action').disabled=false}
+};
+async function list(kind='',append=false){
+ clearTimeout(timer);const v=++version;mode=kind;
+ if(!append){offset=0;$('results').replaceChildren()}
+ $('more').hidden=true;$('reset').hidden=!kind;$('query').hidden=!!kind;
+ $('title').textContent=kind?kind[0].toUpperCase()+kind.slice(1):'Find players';
+ try{
+ const rows=await api(kind?base+'/'+kind+'?offset='+offset:'players?q='+encodeURIComponent($('query').value.trim()));
+ if(v!==version)return;
+ for(const {username} of rows){
+ const a=document.createElement('a');a.href='/profile.html?u='+encodeURIComponent(username);
+ a.textContent='@'+username;a.dataset.initial=username[0].toUpperCase();$('results').append(a)
+ }
+ offset+=rows.length;
+ if(!offset)$('results').append(Object.assign(document.createElement('p'),{textContent:kind?'No players here yet.':'No matching players.'}));
+ $('more').hidden=!kind||offset>=player[kind]||!rows.length;
+ }catch(e){if(v===version)$('results').textContent=e.message}
+}
+for(const k of ['followers','following'])$(k).onclick=()=>{if(player){list(k);$('title').scrollIntoView({block:'nearest'})}};
+$('more').onclick=()=>list(mode,true);
+$('reset').onclick=()=>{list();$('query').focus()};
+$('query').oninput=()=>{version++;clearTimeout(timer);timer=setTimeout(()=>list(),300)};
+$('logout').onclick=()=>api('logout','POST').then(()=>location.replace('/')).catch(fail);
+window.onpageshow=e=>{if(e.persisted)location.reload()};
+load().then(()=>list()).catch(e=>{$('name').textContent='Profile unavailable';fail(e)});
+</script></html>
