@@ -121,10 +121,17 @@ $('signup').addEventListener('submit',async e=>{
   const b=e.target.querySelector('button.btn');b.disabled=true;
   try{
     const r=await api('signup',{method:'POST',body:JSON.stringify({fullName:$('s-name').value,username:$('s-user').value,email:$('s-email').value,password:$('s-pw').value,ffUid:$('s-uid').value,agreeTerms:$('s-terms').checked})});
-    if(r.ok){location.href='/';return}
+    if(r.ok){
+      const session=await api('me',{cache:'no-store'}).catch(()=>null);
+      if(session?.ok && session.data.user?.id===r.data.user?.id){location.href='/';return}
+      show('login');$('l-id').value=$('s-email').value;
+      $('l-err').textContent='Account created. Please log in and allow cookies.';
+      b.disabled=false;return;
+    }
+    if(r.data.errors?.email && r.data.errors?.username) $('s-err').textContent='Already signed up? Try logging in.';
     if(r.data.errors){for(const k in r.data.errors){$('e-'+k).textContent=r.data.errors[k];if(fields[k])$(fields[k]).classList.add('bad')}}
     else $('s-err').textContent=r.data.message||'Sign up failed.';
-  }catch(err){$('s-err').textContent='Cannot reach the server. Is it running?'}
+  }catch(err){$('s-err').textContent='Could not confirm signup. Try logging in before signing up again.'}
   b.disabled=false;
 });
 </script>

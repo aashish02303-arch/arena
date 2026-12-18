@@ -11,8 +11,10 @@ const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const UID_RE = /^\d{9,12}$/;
 
-function setCookie(res, user) {
-  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+function signToken(user) {
+  return jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+}
+function setCookie(res, token) {
   res.cookie('token', token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -67,8 +69,10 @@ router.post('/signup', async (req, res) => {
     if (Object.keys(errors).length) return res.status(409).json({ errors });
 
     const hash = await bcrypt.hash(password, 12);
-    const user = await User.create({ fullName, username, email, password: hash, ffUid, agreedToTerms: true });
-    setCookie(res, user);
+    const user = new User({ fullName, username, email, password: hash, ffUid, agreedToTerms: true });
+    const token = signToken(user);
+    await user.save();
+    setCookie(res, token);
     res.status(201).json({ user: publicUser(user) });
   } catch (err) {
     // two people signing up with the same name at the same moment
@@ -91,7 +95,7 @@ router.post('/login', async (req, res) => {
     const ok = user && (await bcrypt.compare(password, user.password));
     if (!ok) return res.status(401).json({ message: 'Wrong email, username or password.' });
 
-    setCookie(res, user);
+    setCookie(res, signToken(user));
     res.json({ user: publicUser(user) });
   } catch (err) {
     console.error(err);
