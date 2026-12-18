@@ -1,65 +1,37 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
 <title>Player profile · Fire Arena</title>
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#391e22,transparent 55%),#0c0d12;color:#fff;font:16px Barlow,Arial,sans-serif;min-height:100vh}
-header,main{max-width:940px;margin:auto;padding:22px}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-a{color:inherit;text-decoration:none}header>a{font:italic 700 28px Teko,Impact,sans-serif}em{color:#ff783e}
-main{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}
-section{border-radius:20px;overflow:hidden;border:1px solid #35343b;background:#191a21;min-width:0}
-.pad,section+section{padding:24px}
-.banner{height:138px;background:repeating-linear-gradient(122deg,transparent 0 46px,#ffd69522 46px 48px),linear-gradient(122deg,#461322,#fa4a1a 62%,#ff9940);position:relative;overflow:hidden}
-.banner:after{content:'FA';position:absolute;right:6%;top:-40px;font:italic 1000 190px/1 Arial;letter-spacing:-23px;color:#1d101998;transform:skew(-10deg)}
-#avatar{position:relative;margin-top:-74px;border:5px solid #191a21;background:#322536;border-radius:26px;height:100px;width:100px;display:grid;place-items:center;font:italic bold 42px Arial;color:#ff9857}
-button,input,textarea{font:inherit;color:inherit;border:1px solid #41424a;border-radius:10px;background:#25262f;padding:11px 14px}
-button{font-weight:600;cursor:pointer}button:hover,a:hover{color:#ff995b}button:disabled{opacity:.6}
-.primary{background:#ff803e;color:#180b06;border-color:transparent}.primary:hover{background:#ffa362;color:#111}
-h1,h2,p{overflow-wrap:anywhere;margin:0}h1{margin-top:18px;font-size:28px}h2{font-size:21px}small,#handle,#email,#counter{color:#b4b5c4}#email,#handle{margin-top:5px}
-#bio{white-space:pre-wrap;margin:20px 0;line-height:1.5}
-.stats{display:flex;gap:10px;margin-top:20px}.stats button{flex:1;background:#101117;border:none;font-weight:400;color:#bbbcca}.stats strong{display:block;font-size:23px;color:#fff}.stats button:hover strong{color:#ff8841}
-textarea,input{width:100%;background:#101117;margin:16px 0 10px}textarea{resize:vertical}
-#results a{display:flex;align-items:center;gap:12px;border-bottom:1px solid #32333d;padding:13px 0;font-weight:600}
-#results a:before{content:attr(data-initial);color:#ff955b;background:#36262a;border-radius:12px;width:36px;line-height:36px;text-align:center}#results a:after{content:'›';margin-left:auto;color:#ffa269}
-#results p,#more{margin-top:16px}#error{color:#ff968f;text-align:center}[hidden]{display:none!important}
-@media(max-width:720px){main{grid-template-columns:1fr}header,main{padding:14px}header>a{font-size:21px}header button{font-size:14px;padding:9px}.pad,section+section{padding:18px}.banner{height:110px}}
-
-body{background:radial-gradient(ellipse at 20% 0,#311e23,transparent 52%),#0b0c11}
-header,main{max-width:1080px}main{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr)}
-section{box-shadow:0 18px 50px #0003;background:#17181f}
-.banner{background:repeating-linear-gradient(120deg,transparent 0 30px,#ffce9e22 31px 32px),linear-gradient(117deg,#351523,#ec4922 57%,#ffb144)}
-#avatar{border-radius:50%;background:linear-gradient(140deg,#543139,#1e1826);box-shadow:0 3px 20px #0004}
-.stats button{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 6px;font-size:14px}
-#career{border-top:1px solid #35343e;padding-top:24px;margin-top:24px}
-#career h2{font-size:19px}#privacy{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#e9dcd4}
-#visibility{width:38px;height:22px;margin:0;appearance:none;border:0;background:#464652;border-radius:20px;padding:3px;cursor:pointer}
-#visibility:checked{background:#fa7238}#visibility:before{content:'';display:block;width:16px;height:16px;background:white;border-radius:50%;transition:transform .16s}#visibility:checked:before{transform:translateX(16px)}
-#numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
-#numbers div{border-radius:14px;background:#22232c;border:1px solid #33343d;padding:15px;overflow-wrap:anywhere}
-#numbers div:last-child{background:linear-gradient(115deg,#492a21,#2c2024);border-color:#623823;color:#ffaf68}
-#numbers strong{display:block;font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;margin-top:7px}
-#recent a{display:flex;align-items:center;padding:15px 0;gap:12px;border-bottom:1px solid #33343e;overflow-wrap:anywhere}
-#recent b{color:#ff9b60;background:#382629;border-radius:9px;min-width:42px;text-align:center;padding:9px 5px}#recent small{display:block;margin-top:4px}
-#sharing{display:block;margin-top:10px;font-size:13px;line-height:1.5}
-@media(max-width:720px){main{grid-template-columns:1fr}header{flex-wrap:wrap;gap:12px}header>a{font-size:22px}header .actions{gap:8px;font-size:14px}#logout{padding:9px}#career .row{flex-wrap:wrap}#numbers div{padding:12px}}
-</style>
-<header><a href="/">FIRE <em>ARENA</em></a><div class="actions"><span id="alerts"></span><a href="/profile.html" id="mine" hidden>My profile</a><button id="logout">Log out</button></div></header>
+<link rel="stylesheet" href="/arena-theme.css">
+</head>
+<body class="profile-page">
+<header class="site-header"><div class="wrap"><a class="logo" href="/"><i></i><span>FIRE ARENA</span></a><nav><a href="/#home">Home</a><a href="/#tournaments">Tournaments</a><a href="/#ranks">Rankings</a><a href="/profile.html" class="on">Community</a></nav><div class="actions"><span id="alerts"></span><a href="/profile.html" id="mine" hidden>My profile</a><button id="logout">Log out</button></div></div></header>
 <p id="error" role="alert"></p>
-<main>
-<section><div class="banner"></div><div class="pad">
-<div class="row"><div id="avatar">FA</div><button id="action" hidden></button></div>
-<h1 id="name">Loading profile…</h1><p id="handle"></p><p id="email"></p>
+<main class="wrap">
+<section>
+<div class="profile-top">
+<div id="avatar"><img src="/assets/arena-player.webp" alt=""><span id="avatar-initials">FA</span></div>
+<div><h1 id="name">Loading profile…</h1><p id="handle"></p><p id="email"></p><button id="action" hidden></button></div>
+</div>
+<div class="pad">
 <p id="bio"></p>
 <form id="editor" hidden><textarea rows="3" maxlength="160" id="draft" aria-label="Public bio" placeholder="Favourite map, playstyle or squad…"></textarea>
 <div class="row"><small id="counter"></small><button type="button" id="cancel">Cancel</button><button class="primary">Save bio</button></div></form>
-<div class="stats"><button id="followers"><strong>–</strong>Followers</button><button id="following"><strong>–</strong>Following</button></div>
+<div class="social-stats"><button id="followers"><strong>–</strong>Followers</button><button id="following"><strong>–</strong>Following</button></div>
 <div id="career" hidden>
-<div class="row"><h2>Career stats</h2><label id="privacy" hidden><input id="visibility" type="checkbox" role="switch">Show on profile</label></div>
+<div class="row"><h2 class="section-title">Career stats</h2><label id="privacy" hidden><input id="visibility" type="checkbox" role="switch">Show on profile</label></div>
 <small id="sharing" role="status"></small>
-<div id="numbers"><div><small>Tournaments played</small><strong id="played"></strong></div><div><small>Wins</small><strong id="wins"></strong></div><div><small>Total kills</small><strong id="kills"></strong></div><div><small>Prize won</small><strong id="award"></strong></div></div>
-<h2>Recent matches</h2><div id="recent"></div></div>
+<div id="numbers">
+<div><span class="stat-symbol" aria-hidden="true">◈</span><div><strong id="played"></strong><small>Tournaments played</small></div></div>
+<div><span class="stat-symbol" aria-hidden="true">♜</span><div><strong id="wins"></strong><small>Wins</small></div></div>
+<div><span class="stat-symbol" aria-hidden="true">⊕</span><div><strong id="kills"></strong><small>Total kills</small></div></div>
+<div><span class="stat-symbol" aria-hidden="true">₹</span><div><strong id="award"></strong><small>Prize won</small></div></div>
+</div>
+<h2 class="section-title">Recent matches</h2><div id="recent"></div></div>
 </div></section>
-<section><div class="row"><h2 id="title">Find players</h2><button hidden id="reset">Search</button></div>
+<section class="player-search"><div class="row"><h2 class="section-title" id="title">Find players</h2><button hidden id="reset">Search</button></div>
 <input type="search" id="query" placeholder="Search by username" maxlength="20" aria-label="Search players">
 <div id="results" aria-live="polite"></div><button id="more" hidden>Show more</button></section>
 </main>
@@ -95,15 +67,15 @@ function career(p){
  const recent=$('recent');recent.replaceChildren();
  if(!p.stats.recent.length)recent.textContent='Published results will appear here.';
  for(const r of p.stats.recent){
-   const a=document.createElement('a'),place=document.createElement('b'),info=document.createElement('span'),detail=document.createElement('small');
+   const a=document.createElement('a'),img=document.createElement('img'),place=document.createElement('b'),info=document.createElement('span'),detail=document.createElement('small');
    a.href='/#tournament-'+r.id;place.textContent='#'+r.placement;info.textContent=r.name;
    detail.textContent=(r.kills==null?'Kills unrecorded':r.kills+' kills')+' · '+(r.award==null?'Prize unrecorded':cash(r.award)+' won');
-   info.append(detail);a.append(place,info);recent.append(a);
+   img.src='/assets/arena-'+['harbor','citadel','outpost'][recent.children.length%3]+'.webp';img.alt='';img.loading='lazy';info.append(detail);a.append(img,info,place);recent.append(a);
  }
 }
 async function load(){
  const p=player=await api(base);career(p);
- $('avatar').textContent=p.username.slice(0,2).toUpperCase();
+ $('avatar-initials').textContent=p.username.slice(0,2).toUpperCase();
  $('mine').hidden=p.own;
  $('name').textContent=p.own?p.fullName:'@'+p.username;
  $('handle').textContent=p.own?'@'+p.username:'';
@@ -156,4 +128,4 @@ $('query').oninput=()=>{version++;clearTimeout(timer);timer=setTimeout(()=>list(
 $('logout').onclick=()=>api('logout','POST').then(()=>location.replace('/')).catch(fail);
 window.onpageshow=e=>{if(e.persisted)location.reload()};
 load().then(()=>list()).catch(e=>{$('name').textContent='Profile unavailable';fail(e)});
-</script><script src="/inbox.js"></script></html>
+</script><script src="/inbox.js"></script></body></html>

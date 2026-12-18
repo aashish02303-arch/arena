@@ -5,149 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fire Arena – Free Fire Tournaments</title>
 <meta name="description" content="Browse and register for Free Fire community tournaments on Fire Arena.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0b0a09;--bg2:#15120f;--card:#1c1814;--line:#3a3128;--tx:#f4ede4;--mut:#a89b8c;--or:#ff7a00;--yl:#ffc933;--red:#ff3b30;--grn:#3ddc84;
---disp:'Teko','Impact',sans-serif;--body:'Barlow','Segoe UI',Arial,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.55 var(--body);overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--yl);outline-offset:2px}
-h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:.95;margin:0;letter-spacing:.01em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
-/* cut-corner shape, the signature */
-.cut{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
-.btn{display:inline-block;border:0;background:var(--or);color:#140a00;font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.04em;padding:8px 28px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:background .15s,transform .15s}
-.btn:hover{background:var(--yl)}
-.btn:active{transform:translateY(1px)}
-.btn.ghost{background:var(--line);color:var(--tx)}
-.btn.ghost:hover{background:#4d4236}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,10,9,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{font-family:var(--disp);font-size:32px;font-weight:700;display:flex;align-items:center;gap:8px}
-.logo i{display:inline-block;width:26px;height:26px;background:var(--or);clip-path:polygon(50% 0,100% 40%,80% 100%,20% 100%,0 40%);font-style:normal}
-nav{display:flex;gap:6px}
-nav a{font-family:var(--disp);font-size:21px;padding:2px 12px;color:var(--mut)}
-nav a:hover,nav a.on{color:var(--yl)}
-/* hero */
-.hero{position:relative;padding:56px 0 48px;background:radial-gradient(900px 400px at 85% 0,rgba(255,122,0,.28),transparent 60%),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 22px 24px)}
-.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
-.tag{display:inline-block;background:var(--red);font-family:var(--disp);font-size:18px;padding:0 12px;letter-spacing:.06em}
-.hero h1{font-size:clamp(56px,10vw,112px);font-style:italic;margin:14px 0 12px;text-transform:uppercase}
-.hero h1 b{color:var(--or);font-weight:700}
-.hero p{color:var(--mut);max-width:46ch;margin:0 0 24px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.drop{background:var(--card);border:1px solid var(--line);padding:22px}
-.drop .t{font-family:var(--disp);font-size:20px;color:var(--yl)}
-.drop h3{font-size:40px;margin:4px 0 14px}
-.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
-.cd div{background:var(--bg);text-align:center;padding:8px 0;border-bottom:3px solid var(--or)}
-.cd b{display:block;font:700 40px/1 var(--disp)}
-.cd span{font-size:12px;color:var(--mut)}
-.prize{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px;border-top:1px dashed var(--line);padding-top:12px}
-.prize b{font:700 44px/1 var(--disp);color:var(--yl)}
-/* sections */
-section{padding:44px 0}
-.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}
-.sh h2{font-size:48px;text-transform:uppercase;font-style:italic;border-left:6px solid var(--or);padding-left:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-block:1px solid var(--line)}
-.stats div{background:var(--bg2);padding:16px;text-align:center}
-.stats b{font:700 40px/1 var(--disp);color:var(--or)}
-.stats span{display:block;color:var(--mut);font-size:14px}
-.filters{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-.chip{background:var(--card);border:1px solid var(--line);padding:2px 16px;font-family:var(--disp);font-size:20px}
-.chip[aria-pressed=true]{background:var(--or);color:#140a00;border-color:var(--or)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
-.tc{background:var(--card);padding:0;text-align:left;border:0;display:block;width:100%}
-.tc .top{height:92px;padding:12px 16px;display:flex;justify-content:space-between;align-items:start;background:linear-gradient(120deg,var(--g1),var(--g2))}
-.mode{background:rgba(0,0,0,.6);font-family:var(--disp);font-size:18px;padding:0 10px}
-.live{color:var(--grn)}
-.tc .bd{padding:14px 16px 16px}
-.tc h3{font-size:30px;margin-bottom:8px}
-.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:10px}
-.meta strong{color:var(--tx)}
-.bar{height:6px;background:var(--bg);margin-bottom:6px}
-.bar i{display:block;height:100%;background:var(--or)}
-.tc:hover{background:#241e18}
-.split{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
-.panel{background:var(--card);padding:18px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:360px}
-th{font:600 18px var(--disp);color:var(--mut);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
-td{padding:9px 8px;border-bottom:1px solid var(--line)}
-td:first-child{font:700 24px var(--disp);width:44px;color:var(--yl)}
-.pts{font:700 24px var(--disp);color:var(--or);text-align:right}
-.join{display:grid;gap:10px}
-.step{display:flex;gap:12px;align-items:start}
-.step b{flex:none;width:34px;height:34px;background:var(--or);color:#140a00;font:700 22px/34px var(--disp);text-align:center;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px}
-/* detail */
-.dh{padding:36px 0 28px;background:linear-gradient(120deg,var(--g1),var(--g2))}
-.dh h1{font-size:clamp(48px,8vw,88px);font-style:italic;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.4)}
-.back{display:inline-block;margin-bottom:12px;background:rgba(0,0,0,.5);padding:2px 14px;font-family:var(--disp);font-size:20px}
-.dgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start;padding-top:24px}
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
-.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:4px 16px;font:600 22px var(--disp);color:var(--mut);white-space:nowrap}
-.tab[aria-selected=true]{color:var(--yl);border-color:var(--or)}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kv div{background:var(--bg);padding:10px 12px;border-left:3px solid var(--or)}
-.kv span{display:block;font-size:13px;color:var(--mut)}
-.kv b{font:600 24px/1.1 var(--disp)}
-ul.r{margin:0;padding-left:20px;color:var(--mut)}
-ul.r li{margin:6px 0}
-.pz div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--disp);font-size:26px}
-.pz div:first-child{color:var(--yl)}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
-input,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);padding:10px 12px;font:inherit}
-input:focus,select:focus{border-color:var(--or);outline:0}
-.ok{background:rgba(61,220,132,.12);border:1px solid var(--grn);padding:14px;margin-top:12px}
-.lock{background:var(--bg);border:1px dashed var(--line);padding:14px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--yl);color:#140a00;padding:8px 20px;font:700 22px var(--disp);z-index:40}
-@media(max-width:820px){.hero .wrap,.split,.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav a{padding:2px 8px;font-size:19px}.logo span{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:520px){header .wrap{height:auto;flex-wrap:wrap;padding-block:8px}header nav{order:3;width:100%;justify-content:center}}
-
-[hidden]{display:none!important}
-.account-actions{display:flex;align-items:center;gap:12px}
-#adminbtn{font-family:var(--disp);color:var(--yl);font-size:21px}
-.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-.panel h3{font-size:32px;margin:0 0 14px}
-.room-details{word-break:break-word}
-.roster-row{background:var(--bg);padding:12px;margin:12px 0;border:1px solid var(--line)}
-.roster-row strong{font-size:14px;color:var(--yl)}
-.inline-label{font-size:14px;color:var(--mut)}
-#notice{min-height:1px}
-@media(max-width:520px){.account-actions{gap:8px}#adminbtn{font-size:18px}.hero{padding:36px 0}.drop h3{font-size:34px}.sh h2{font-size:36px}}
-
-body{background:#0c0d11;--card:#1a1b22;--bg2:#13141a;--line:#363640;--mut:#b3b3bf;--or:#ff793e;--yl:#ffae65}
-header{background:#111218f5}.logo i{background:#ff763a;clip-path:polygon(35% 0,58% 0,25% 100%,0 100%,68% 0,100% 0,66% 100%,42% 100%)}
-.hero{background:radial-gradient(ellipse at 80% 20%,#55261c88,transparent 56%),linear-gradient(120deg,#111218,#1f1619)}
-.hero h1{letter-spacing:-.02em;font-size:clamp(48px,8vw,98px)}.btn,.chip,.panel,.drop{border-radius:12px;clip-path:none}.chip{padding:5px 18px}
-.drop,.panel{border:1px solid var(--line);box-shadow:0 12px 38px #0002}.grid{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:20px}
-.event{display:flex;flex-direction:column;overflow:hidden;background:#191a21;border:1px solid #34353f;border-radius:18px;transition:border-color .18s,transform .18s}
-.event:hover{transform:translateY(-3px);border-color:var(--hue)}
-.land{position:relative;isolation:isolate;padding:15px 18px;height:142px;background:linear-gradient(155deg,#14131f 2%,var(--hue) 100%);overflow:hidden}
-.land:before{content:'';position:absolute;inset:0;z-index:-3;background:radial-gradient(circle at var(--sun) 63%,#ffebc1 0 26px,#ffe19a33 27px,transparent 64px),repeating-linear-gradient(120deg,transparent 0 20px,#ffffff09 21px 22px)}
-.ridge,.land:after{content:'';position:absolute;inset:0;z-index:-2;background:#181729a8;clip-path:polygon(0 37%,14% 62%,25% 55%,42% 74%,54% 59%,62% 70%,75% 54%,87% 69%,100% 38%,100% 100%,0 100%)}
-.land:after{background:#191a21;z-index:-1;clip-path:polygon(0 70%,15% 80%,29% 68%,48% 90%,66% 79%,75% 85%,90% 67%,100% 62%,100% 100%,0 100%)}
-.land .labels,.event .pair{display:flex;justify-content:space-between;align-items:center;gap:10px}.land .labels span{font:600 12px system-ui;background:#10101bd9;color:white;padding:5px 10px;border-radius:20px}
-.land .labels .open{color:#72f0bb}.land .labels .live{color:#ffad72}.land .labels .cancelled{color:#ff9387}
-.land strong{position:absolute;bottom:9px;left:18px;font:italic bold 32px var(--disp);text-shadow:0 2px 9px #0009;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.event .body{display:flex;flex:1;flex-direction:column;padding:5px 19px 17px}.event h3{font:600 30px/1.15 var(--disp);overflow-wrap:anywhere}.event time,.event .pair{font:13px/1.6 system-ui;color:#c0c1cc}.event time{margin:4px 0 15px}
-.event .reward{margin-top:auto;border-top:1px solid #32343e;padding:12px 0}.event .reward b{color:#ffa665;font-size:21px}.event .bar{height:5px;border-radius:8px;background:#33353f;overflow:hidden}.event .bar i{background:var(--hue)}.event .cta{font-weight:600;color:#ff9b6c}.event .foot{margin-top:5px}.event .pair b{white-space:nowrap}
-@media(max-width:650px){header .wrap{height:auto;flex-wrap:wrap;padding-block:8px}header nav{order:3;width:100%;justify-content:center}.hero .wrap,.dgrid,.split{grid-template-columns:minmax(0,1fr)}.wrap{padding-inline:14px}header .logo span{display:none}.hero h1{font-size:clamp(40px,10vw,66px)}}
-@media(prefers-reduced-motion:reduce){.event:hover{transform:none}}
-</style>
+<meta name="theme-color" content="#101114">
+<link rel="stylesheet" href="/arena-theme.css">
 </head>
-<body>
-<header><div class="wrap">
+<body class="site-page">
+<header class="site-header"><div class="wrap">
 <a class="logo" href="#home"><i></i><span>FIRE ARENA</span></a>
-<nav><a href="#home" id="n-home">Home</a><a href="#tournaments" id="n-tournaments">Tournaments</a><a href="#ranks" id="n-ranks">Rankings</a></nav>
-<div class="account-actions"><span id="alerts" hidden></span><a id="adminbtn" href="/admin.html" hidden>Admin</a><a class="btn" id="authbtn" href="/auth.html" style="font-size:19px;padding:4px 18px">Log in</a></div>
+<nav><a href="#home" id="n-home">Home</a><a href="#tournaments" id="n-tournaments">Tournaments</a><a href="#ranks" id="n-ranks">Rankings</a><a href="/profile.html">Community</a></nav>
+<div class="account-actions"><span id="alerts" hidden></span><a id="adminbtn" href="/admin.html" hidden>Admin</a><a class="btn" id="authbtn" href="/auth.html">Log in</a></div>
 </div></header>
 <main id="app"></main>
 <footer><div class="wrap">Fire Arena is a community project and is not affiliated with or endorsed by Garena. </div></footer>
@@ -161,7 +26,7 @@ const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const formatDate=v=>new Date(v).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
 const title=s=>s[0].toUpperCase()+s.slice(1);
 const sizes={Solo:1,Duo:2,Squad:4,'Clash Squad':4};
-const gradients={Solo:['#0d2a4a','#2d9cff'],Duo:['#2a1a4a','#9b5cff'],Squad:['#7a1d00','#ff7a00'],'Clash Squad':['#4a0d1a','#ff3b30']};
+function mapArt(map){return '/assets/arena-'+(/kalahari|desert|outpost/i.test(map)?'outpost':/purgatory|alpine|highland|castle|citadel|ridge/i.test(map)?'citadel':'harbor')+'.webp'}
 let tournaments=[],rankings=[],filter='All',person=null,version=0,countdown=null;
 async function api(path,method='GET',data){
  const r=await fetch('/api/tournaments'+path,{method,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -175,19 +40,18 @@ async function session(){
 }
 function statusLabel(t){return t.status==='open'&&t.taken>=t.slots?'Full':title(t.status)}
 function card(t){
- const hue={Solo:'#498ee8',Duo:'#9b65ed',Squad:'#fe7235','Clash Squad':'#e34a6f'}[t.mode]||'#ff793e';
- const label=statusLabel(t),left=t.slots-t.taken;
+ const label=statusLabel(t),left=Math.max(0,t.slots-t.taken);
  const cta=t.status==='completed'?'View results':label==='Open'?'Register':'View details';
- return `<a class="event" href="#tournament-${esc(t.id)}" style="--hue:${hue};--sun:${66+t.name.length%16}%">
- <div class="land"><i class="ridge"></i><div class="labels"><span>${esc(t.mode)}</span><span class="${esc(label.toLowerCase())}">● ${esc(label)}</span></div><strong>${esc(t.map)}</strong></div>
- <div class="body"><h3>${esc(t.name)}</h3><time>${esc(formatDate(t.startsAt))}</time>
- <div class="pair reward"><div>Prize pool<br><b>${inr(t.prize)}</b></div><span>Free entry</span></div>
+ return `<a class="event" href="#tournament-${esc(t.id)}">
+ <div class="land"><img src="${mapArt(t.map)}" loading="lazy" alt=""><div class="labels"><span>${esc(t.mode)}</span><span class="${esc(label.toLowerCase())}">${esc(label)}</span></div></div>
+ <div class="body"><h3>${esc(t.name)}</h3><div class="event-meta"><span>Map: ${esc(t.map)}</span><span>${esc(t.mode)}</span></div><time datetime="${esc(t.startsAt)}">${esc(formatDate(t.startsAt))}</time>
+ <div class="pair reward"><div>Prize pool <b>${inr(t.prize)}</b></div><span>Free entry</span></div>
  <div class="bar"><i style="width:${Math.min(100,t.taken/t.slots*100)}%"></i></div>
  <div class="pair foot"><span>${t.taken}/${t.slots} slots${label==='Open'?' · '+left+' left':''}</span><span class="cta">${cta} →</span></div></div></a>`;
 }
 function list(showAll=false){
  const rows=tournaments.filter(t=>(showAll||['open','closed','live'].includes(t.status))&&(filter==='All'||filter===t.mode));
- return '<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(m=>'<button class="chip" aria-pressed="'+(filter===m)+'" data-filter="'+m+'">'+m+'</button>').join('')+'</div><div class="grid">'+(rows.length?rows.map(card).join(''):'<p>No tournaments available in this mode yet.</p>')+'</div>';
+ return '<div class="filters">'+['All','Solo','Duo','Squad','Clash Squad'].map(m=>'<button class="chip" aria-pressed="'+(filter===m)+'" data-filter="'+m+'">'+m+'</button>').join('')+'</div><div class="grid">'+(rows.length?rows.map(card).join(''):'<p class="empty">No tournaments available in this mode yet.</p>')+'</div>';
 }
 function board(n){
  return rankings.length?'<div class="scroll"><table><tr><th>#</th><th>Captain</th><th style="text-align:right">Points</th></tr>'+rankings.slice(0,n).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><a href="/profile.html?u='+encodeURIComponent(r.username)+'">'+esc(r.username)+'</a></td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div>':'<p>No results published yet. Rankings will update after the first match.</p>';
@@ -197,18 +61,18 @@ function cd(time){
  return [['Days',Math.floor(d/86400000)],['Hours',pad(Math.floor(d/3600000)%24)],['Mins',pad(Math.floor(d/60000)%60)],['Secs',pad(Math.floor(d/1000)%60)]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
 }
 function home(){
- const upcoming=tournaments.filter(t=>t.status==='open'&&t.taken<t.slots).sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt))[0];
+ const upcoming=tournaments.filter(t=>t.status==='open'&&t.taken<t.slots&&new Date(t.startsAt)>Date.now()).sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt))[0];
  countdown=upcoming?.startsAt||null;
- const feature=upcoming?'<div class="t">Next tournament</div><h3>'+esc(upcoming.name)+'</h3><div class="cd" id="cd">'+cd(countdown)+'</div><div class="prize"><div><small>Prize pool</small><br><b>'+inr(upcoming.prize)+'</b></div><div class="inline-label">'+(upcoming.slots-upcoming.taken)+' slots left</div></div><a class="btn" href="#tournament-'+esc(upcoming.id)+'" style="display:block;text-align:center">View tournament</a>':'<div class="t">Upcoming events</div><h3>Ready for the next drop?</h3><p>New tournaments will appear here when registrations open.</p><a class="btn ghost" href="#tournaments">Browse tournaments</a>';
- return '<div class="hero"><div class="wrap"><div><h1>Drop in.<br><b>Win the Booyah.</b></h1><p>Join Free Fire community tournaments, compete alongside your squad and climb the rankings.</p><div class="row"><a class="btn" href="#tournaments">Browse tournaments</a><a class="btn ghost" href="#ranks">View rankings</a></div></div><div class="drop cut">'+feature+'</div></div></div>'+
- '<section><div class="wrap"><div class="sh"><h2>Upcoming matches</h2></div>'+list()+'</div></section>'+
- '<section style="background:var(--bg2)"><div class="wrap split"><div class="panel cut"><div class="sh"><h2 style="font-size:38px">Top captains</h2></div>'+board(5)+'</div><div class="panel cut"><div class="sh"><h2 style="font-size:38px">How to join</h2></div><div class="join"><div class="step"><b>1</b><div>Create your Fire Arena account.</div></div><div class="step"><b>2</b><div>Choose a tournament and register your complete roster.</div></div><div class="step"><b>3</b><div>Check the tournament page for room credentials.</div></div><div class="step"><b>4</b><div>Play and check the published results.</div></div></div></div></div></section>';
+ const feature=upcoming?`<div class="next-strip"><div class="next-title"><small>Next tournament</small><h3>${esc(upcoming.name)}</h3></div><div class="cd" id="cd">${cd(countdown)}</div><a class="btn ghost" href="#tournament-${esc(upcoming.id)}">View match →</a></div>`:'';
+ return `<div class="hero"><div class="wrap"><div class="hero-brand">FIRE ARENA</div><h1>Compete. Climb. <b>Conquer.</b></h1><p>Compete in Free Fire community tournaments, join your squad and climb the rankings.</p><div class="row"><a class="btn" href="#tournaments">View tournaments →</a><a class="btn ghost" href="${person?'/profile.html':'/auth.html#signup'}">Join community</a></div></div></div>
+ <section class="featured"><div class="wrap"><div class="sh"><h2>Featured tournaments</h2><a href="#tournaments">View all →</a></div>${feature}${list()}</div></section>
+ <section style="background:var(--bg2)"><div class="wrap split"><div class="panel"><div class="sh"><h2>Top captains</h2><a href="#ranks">Rankings →</a></div>${board(5)}</div><div class="panel"><div class="sh"><h2>How to join</h2></div><div class="join"><div class="step"><b>1</b><div>Create your Fire Arena account.</div></div><div class="step"><b>2</b><div>Choose a tournament and register your complete roster.</div></div><div class="step"><b>3</b><div>Check the tournament page for room credentials.</div></div><div class="step"><b>4</b><div>Play and check the published results.</div></div></div></div></div></section>`;
 }
 function roster(t){
  return '<form id="join-form"><label for="team">Team / entry name</label><input id="team" required minlength="2" maxlength="60" placeholder="e.g. Team Venom" value="'+(t.mode==='Solo'?esc(person.username):'')+'">'+Array.from({length:sizes[t.mode]},(_,i)=>'<div class="roster-row"><strong>'+(i===0?'You · Captain':'Player '+(i+1))+'</strong><label>In-game name<input name="ign" required maxlength="40" placeholder="Free Fire name"></label><label>Free Fire UID<input name="uid" required inputmode="numeric" pattern="[0-9]{9,12}" maxlength="12" value="'+(i===0?esc(person.ffUid||''):'')+'" placeholder="9–12 digits"></label></div>').join('')+'<button type="submit" class="btn" style="width:100%">Join for free</button></form>';
 }
 function detail(t,mine){
- const g=gradients[t.mode]||gradients.Squad, entry=mine?.registration;
+ const entry=mine?.registration;
  let join;
  if(entry){
    join='<div class="ok"><b>Registration confirmed</b><br>'+esc(entry.teamName)+'</div><h3 style="margin:20px 0 8px">Room access</h3>'+
@@ -220,7 +84,18 @@ function detail(t,mine){
  else if(mine?.error)join='<p role="alert">'+esc(mine.error)+'</p><button class="btn ghost" data-refresh>Try again</button>';
  else join=roster(t);
  const results=t.results?.length?'<div class="panel cut" style="margin-top:20px"><h3>Match results</h3><div class="scroll"><table><tr><th>Place</th><th>Entry</th><th>Kills</th><th>Points</th></tr>'+t.results.map(r=>'<tr><td>'+r.placement+'</td><td>'+esc(r.teamName)+'<br><small>@'+esc(r.username)+'</small></td><td>'+r.kills+'</td><td class="pts">'+r.points+'</td></tr>').join('')+'</table></div></div>':'';
- return '<div class="dh" style="--g1:'+g[0]+';--g2:'+g[1]+'"><div class="wrap"><a class="back" href="#tournaments">← All tournaments</a><br><span class="tag">'+esc(statusLabel(t))+'</span><h1>'+esc(t.name)+'</h1></div></div><div class="wrap dgrid" style="padding-bottom:36px"><div><div class="panel cut"><h3>Match overview</h3><div class="kv"><div><span>Mode</span><b>'+esc(t.mode)+'</b></div><div><span>Map</span><b>'+esc(t.map)+'</b></div><div><span>Entry</span><b>Free</b></div><div><span>Slots</span><b>'+t.taken+' / '+t.slots+'</b></div><div style="grid-column:1/-1"><span>Starts</span><b>'+esc(formatDate(t.startsAt))+'</b></div></div><h3 style="margin-top:24px">Rules</h3>'+(t.rules.length?'<ul class="r">'+t.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'<p>No additional rules.</p>')+'</div>'+results+'</div><div class="panel cut"><div class="prize" style="border:0;padding:0"><div><small>Prize pool</small><br><b>'+inr(t.prize)+'</b></div><div class="inline-label">'+(t.slots-t.taken)+' slots left</div></div><div class="bar"><i style="width:'+Math.min(100,t.taken/t.slots*100)+'%"></i></div><div id="notice" role="alert" style="color:#ff9580"></div>'+join+'</div></div>';
+ const label=statusLabel(t), pct=Math.max(0,Math.min(100,Math.round(t.taken/t.slots*100)));
+ return `<div class="wrap"><a class="back" href="#tournaments">← All tournaments</a></div><div class="wrap dgrid"><div>
+ <article class="panel detail-card"><div class="detail-cover"><img src="${mapArt(t.map)}" alt=""></div><div class="detail-body">
+ <div class="detail-top"><span class="tag ${esc(label.toLowerCase())}">${esc(label)}</span><small>Community tournament</small></div>
+ <h1>${esc(t.name)}</h1><p class="detail-sub">${esc(t.map)} · ${esc(t.mode)}</p>
+ <div class="awards"><div><span class="stat-symbol" aria-hidden="true">◇</span><div><b>Free entry</b><small>No entry fee</small></div></div><div><span class="stat-symbol" aria-hidden="true">₹</span><div><small>Prize pool</small><b class="money">${inr(t.prize)}</b></div></div></div>
+ <div class="metric"><span>Starts</span><b>${esc(formatDate(t.startsAt))}</b></div><div class="metric"><span>Slots</span><b>${t.taken} / ${t.slots}</b></div>
+ <div class="slot-meter"><div class="row" style="justify-content:space-between"><small>${Math.max(0,t.slots-t.taken)} slots left</small><small>${pct}%</small></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+ ${entry?'<button type="button" class="btn" data-scroll-register>View room access →</button>':label==='Open'?'<button type="button" class="btn" data-scroll-register>Register for tournament →</button>':''}
+ <h2 class="section-title" style="font-size:26px">Rules</h2>${t.rules.length?'<ul class="r">'+t.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'<p style="margin-top:10px">No additional rules.</p>'}
+ </div></article>${results}</div><div class="panel" id="registration"><h2 class="section-title">${entry?'Your registration':'Registration'}</h2><div id="notice" role="alert"></div>${join}</div></div>`;
+
 }
 function route(){
  const h=(location.hash||'#home').slice(1);return {h,id:h.match(/^tournament-([a-f0-9]{24})$/i)?.[1]};
@@ -254,6 +129,7 @@ async function refresh(){tournaments=await api('');await render()}
 app.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.filter){filter=b.dataset.filter;render()}
+ if(b.hasAttribute('data-scroll-register'))$('registration').scrollIntoView({block:'start'});
  if(b.hasAttribute('data-retry'))load();
  if(b.hasAttribute('data-refresh')){b.disabled=true;try{await refresh()}catch(e){$('notice').textContent=e.message;b.disabled=false}}
  if(b.dataset.withdraw&&confirm('Withdraw this registration?')){
