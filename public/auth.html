@@ -35,12 +35,85 @@ input.bad{border-color:var(--red)}
 .hide{display:none}
 details{margin-top:8px;font-size:13px;color:var(--mut)}
 details summary{cursor:pointer;color:var(--yl)}
+ 
+:root{--bg:#0e1016;--line:#373942;--or:#ff763e;--mut:#acafbb;--yl:#ff9561;--red:#ff9387}
+body{background:radial-gradient(ellipse at 15% 25%,#392022,transparent 55%),#090a0f}
+.box{max-width:1000px;display:grid;grid-template-columns:46% 54%;border:1px solid #373238;border-radius:24px;overflow:hidden;box-shadow:0 32px 90px #0009}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:590px;background:linear-gradient(145deg,#301521,#ff5522 65%,#29161b);padding:32px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.logo{font-style:italic;letter-spacing:-1px;color:white;line-height:1}
+.logo i{clip-path:polygon(33% 0,60% 0,28% 100%,0 100%,68% 0,100% 0,68% 100%,40% 100%);background:#ff733c}
+.slogan{position:absolute;bottom:6%;font:italic 700 clamp(50px,6vw,79px)/.88 var(--disp);letter-spacing:-.035em;color:white}
+.slogan span{color:#ff783e}
+.card{background:#17181f;clip-path:none;display:flex;flex-direction:column;justify-content:center;padding:38px clamp(25px,5vw,66px)}
+h1{font:600 44px/1 var(--disp);margin:0 0 20px}
+.tabs{background:#0d0e13;border:1px solid #30313a;padding:4px;border-radius:12px}
+.tab{font:600 16px var(--body);padding:11px;margin:0;border:none;border-radius:8px}
+.tab[aria-selected=true]{background:#393039;color:#ffa275;box-shadow:inset 0 0 0 1px #ff865437}
+label{font-weight:500;color:#e6e5ed;font-size:15px;margin:13px 0 6px}
+input:not([type=checkbox]){border-radius:9px;min-height:46px}
+input::placeholder{color:#898b99}
+.pw input{padding-right:70px}
+.pw button{top:3px;height:40px;color:#ffc1a4}
+.msg:empty,.top:empty,details:not([open]){display:none}
+.btn{background:linear-gradient(110deg,#ff6535,#ff9b4c);clip-path:none;border-radius:10px;font:700 17px var(--body);min-height:51px;letter-spacing:0;box-shadow:0 6px 25px #ff63231c}
+.btn:after{content:' →';margin-left:8px}
+.swap{text-align:center;font-size:15px;color:var(--mut);margin:20px 0 0}
+.swap button{background:none;border:none;font:600 15px var(--body);color:var(--yl);cursor:pointer}
+@media(max-width:760px){
+body{padding:0;display:block;background:#17181f}
+.box{display:block;border:0;border-radius:0;max-width:540px;margin:auto}
+.hero{min-height:0;height:125px;padding:22px;background:linear-gradient(120deg,#1a1018,#bd391e)}
+.hero svg{width:245px;height:335px;left:auto;right:-32px;top:-84px}
+.slogan{display:none}.logo{font-size:27px;gap:4px}.logo i{width:19px;height:20px}
+.card{padding:24px 21px 36px;border-radius:20px 20px 0 0;margin-top:-16px;position:relative}
+h1{font-size:36px;margin-bottom:14px}
+}
 </style>
 </head>
 <body>
 <div class="box">
-<a class="logo" href="/"><i></i>FIRE ARENA</a>
-<div class="card">
+<aside class="hero"><a class="logo" href="/"><i></i>FIRE ARENA</a>
+
+<svg aria-hidden="true" viewBox="0 0 460 660" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2=".25" y2="1"><stop stop-color="#1e101e"/><stop offset=".6" stop-color="#fb431c"/><stop offset="1" stop-color="#ffb53b"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#13121f"/><stop offset=".55" stop-color="#393447"/><stop offset="1" stop-color="#090912"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#0a0911" stop-opacity="0"/><stop offset=".85" stop-color="#0a0911"/></linearGradient>
+<pattern id="scan" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6" stroke="#000" opacity=".19"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H460V660H0Z"/>
+<circle cx="244" cy="322" r="192" fill="#ff9b42"/>
+<circle cx="244" cy="322" r="204" fill="none" stroke="#ffbd6e"/>
+<path fill="url(#scan)" d="M0 0H460V660H0Z"/>
+<path d="M-50 440L500 80M-50 458L500 98M-50 548L500 188" stroke="#fff5cc" opacity=".45" stroke-width="3"/>
+<g transform="rotate(-9 230 330)">
+<path fill="#100f1b" d="M-20 600L28 456 146 390 144 318 121 252 143 197 189 159 272 149 332 179 366 243 355 283 374 320 331 395 304 410 444 499 480 660H0Z"/>
+<path fill="url(#metal)" d="M124 249L151 194 197 160 267 154 329 182 352 223 286 205 202 222 162 265Z"/>
+<path fill="#655263" d="M163 194L205 161 263 156 213 171 186 206Z"/>
+<path fill="#ff642e" d="M199 160L269 148 334 178 368 241 326 185 268 154Z"/>
+<path fill="#080911" stroke="#544356" stroke-width="4" d="M175 268L220 230 353 227 367 254 335 314 234 320Z"/>
+<path fill="#ff4b15" d="M196 264L241 243 361 239 337 278 260 307Z"/>
+<path fill="#ffcf67" d="M204 264L249 250 353 244 327 259 260 277Z"/>
+<path fill="#fff7c3" d="M229 261L340 248 257 265Z"/>
+<path fill="#151320" d="M270 302L320 257 365 302 331 390 276 408 204 343Z"/>
+<path fill="url(#metal)" d="M219 338L320 268 291 378 272 391Z"/>
+<path fill="#514151" d="M321 269L357 304 328 374 312 380 335 309Z"/>
+<path stroke="#08090f" stroke-width="8" d="M257 332L296 310M265 345L292 329M273 358L287 350"/>
+<path fill="#ff7030" d="M365 295L371 318 333 391 309 398 329 384Z"/>
+<path fill="#272536" stroke="#0b0b16" stroke-width="9" d="M111 254L164 234 202 276 193 348 139 355 108 314Z"/>
+<path fill="#0f0f1b" d="M122 266L161 250 186 280 178 333 144 338 122 308Z"/>
+<path stroke="#ff6935" stroke-width="6" d="M140 279L158 269 171 286M137 292L155 282 168 299"/>
+<path fill="#302b40" d="M36 450L128 393 81 332 205 378 278 487 139 424 75 510Z"/>
+<path fill="#100e1b" d="M-20 496L102 418 207 463 289 573 390 476 480 560V660H-20Z"/>
+<path fill="#ff5924" d="M-20 498L98 413 172 444 103 425Z"/>
+<path fill="#393144" d="M28 498L105 444 175 468 213 526 111 489Z"/>
+</g>
+<path fill="url(#fade)" d="M0 378H460V660H0Z"/>
+</svg>
+<div class="slogan">OWN THE<br><span>ARENA.</span></div></aside>
+<main class="card">
+<h1 id="heading">Welcome back</h1>
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" id="t-login" aria-selected="true">Log in</button>
 <button class="tab" role="tab" id="t-signup" aria-selected="false">Sign up</button>
@@ -48,12 +121,12 @@ details summary{cursor:pointer;color:var(--yl)}
 
 <form id="login" novalidate>
 <label for="l-id">Email or username</label>
-<input type="text" id="l-id" autocomplete="username">
+<input type="text" id="l-id" placeholder="Enter email or username" autocomplete="username">
 <label for="l-pw">Password</label>
-<input type="password" id="l-pw" autocomplete="current-password">
-<div class="top" id="l-err"></div>
+<div class="pw"><input type="password" id="l-pw" placeholder="Enter password" autocomplete="current-password"><button type="button" onclick="const p=document.getElementById('l-pw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='text'?'Hide':'Show'">Show</button></div>
+<div class="top" role="alert" id="l-err"></div>
 <button class="btn" type="submit">Log in</button>
-</form>
+<p class="swap">New to Fire Arena? <button type="button" onclick="show('signup')">Create account</button></p></form>
 
 <form id="signup" class="hide" novalidate>
 <label for="s-name">Full name</label>
@@ -68,16 +141,16 @@ details summary{cursor:pointer;color:var(--yl)}
 <input type="text" id="s-uid" inputmode="numeric" maxlength="12" placeholder="9 to 12 digits"><div class="msg" id="e-ffUid"></div>
 <label class="chk" for="s-terms"><input type="checkbox" id="s-terms"><span>I agree to the <a href="#" id="tl">Terms and Community Rules</a></span></label>
 <div class="msg" id="e-agreeTerms"></div>
-<details id="terms"><summary>Read the terms</summary><p>Play fair: no hacks, teaming or fake accounts. Admin decisions on disputes are final. Fire Arena is a community project and is not affiliated with Garena. (Replace this with your real terms before launch.)</p></details>
-<div class="top" id="s-err"></div>
+<details id="terms"><summary>Read the terms</summary><p>Play fair: no hacks, teaming or fake accounts. Admin decisions on disputes are final. Fire Arena is a community project and is not affiliated with Garena.</p></details>
+<div class="top" role="alert" id="s-err"></div>
 <button class="btn" type="submit">Create account</button>
 </form>
-</div>
+</main>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-function show(which){const l=which==='login';$('login').classList.toggle('hide',!l);$('signup').classList.toggle('hide',l);
+function show(which){const l=which==='login';$('heading').textContent=l?'Welcome back':'Create your account';$('login').classList.toggle('hide',!l);$('signup').classList.toggle('hide',l);
 $('t-login').setAttribute('aria-selected',l);$('t-signup').setAttribute('aria-selected',!l);history.replaceState(null,'','#'+which)}
 $('t-login').onclick=()=>show('login');$('t-signup').onclick=()=>show('signup');
 if(location.hash==='#signup')show('signup');
